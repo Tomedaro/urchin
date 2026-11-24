@@ -1,0 +1,19 @@
+/ {
+    behaviors {
+        guard_reset: guard_reset {
+            compatible = "zmk,behavior-urchin-guard";
+            #binding-cells = <2>;
+            action = <0>;
+        };
+        guard_boot: guard_boot {
+            compatible = "zmk,behavior-urchin-guard";
+            #binding-cells = <2>;
+            action = <1>;
+        };
+        guard_clear: guard_clear {
+            compatible = "zmk,behavior-urchin-guard";
+            #binding-cells = <2>;
+            action = <2>;
+        };
+    };
+};

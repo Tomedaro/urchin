@@ -1,0 +1,8 @@
+description: Guarded system maintenance action
+compatible: "zmk,behavior-urchin-guard"
+include: two_param.yaml
+properties:
+  action:
+    type: int
+    required: true
+    description: Maintenance action identifier

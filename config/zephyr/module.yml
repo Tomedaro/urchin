@@ -1,0 +1,6 @@
+name: urchin-guard
+build:
+  cmake: guard
+  kconfig: guard/Kconfig
+  settings:
+    dts_root: guard
