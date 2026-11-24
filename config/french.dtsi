@@ -1,0 +1,52 @@
+// Resolve the accent layer on the next key-down so its press and release are
+// not replayed together when a vowel is tapped quickly.
+ZMK_HOLD_TAP(fr_hold, bindings = <&mo>, <&kp>; flavor = "hold-preferred";
+             tapping-term-ms = <220>; quick-tap-ms = <175>;)
+ZMK_HOLD_TAP(fr_glyph_hold, bindings = <&mo>, <&kp>; flavor = "hold-preferred";
+             tapping-term-ms = <220>; quick-tap-ms = <175>;)
+
+// EurKEY AltGr+6 is dead circumflex; Shift+AltGr+6 is dead caron.
+// Mod-morph masks either held Shift for the dead key. The uppercase branch
+// explicitly shifts the vowel instead, so the accent itself remains unshifted.
+#define FR_CIRC_KEY(NAME, KEY)                                                 \
+  ZMK_MACRO(fr_circ_lower_##NAME, bindings = <&kp RA(N6) &kp KEY>;             \
+            wait-ms = <0>; tap-ms = <5>;)                                      \
+  ZMK_MACRO(fr_circ_upper_##NAME, bindings = <&kp RA(N6) &kp LS(KEY)>;         \
+            wait-ms = <0>; tap-ms = <5>;)                                      \
+  ZMK_MOD_MORPH(fr_circ_##NAME,                                                \
+                bindings = <&fr_circ_lower_##NAME>, <&fr_circ_upper_##NAME>;   \
+                mods = <(MOD_LSFT | MOD_RSFT)>;)
+
+FR_CIRC_KEY(a, A)
+FR_CIRC_KEY(e, E)
+FR_CIRC_KEY(i, I)
+FR_CIRC_KEY(o, O)
+FR_CIRC_KEY(u, U)
+
+// Expand directly after Qwerty so numeric layer IDs match the definitions.
+#define FRENCH_LAYERS                                                          \
+  ZMK_BASE_LAYER(French,                                                       \
+    ___ ___ &fr_hold FR_CIRC F ___ ___, ___ ___ ___ ___ ___,                   \
+    ___ &fr_hold FR_GRAVE R &fr_hold FR_DIAER S &fr_hold FR_ACUTE T           \
+        &fr_glyph_hold FR_GLYPH G, ___ ___ ___ ___ ___,                         \
+    ___ ___ ___ ___ ___, ___ ___ ___ ___ ___, ___ ___, ___ ___)                \
+  ZMK_BASE_LAYER(FrGrave,                                                      \
+    ___ ___ ___ ___ ___, ___ ___ &kp RA(H) ___ ___,                            \
+    &kp RA(Z) ___ ___ ___ ___, ___ ___ &kp RA(F) &kp RA(V) &kp RA(COMMA),      \
+    ___ ___ ___ ___ ___, ___ ___ ___ ___ ___, ___ ___, ___ ___)                \
+  ZMK_BASE_LAYER(FrAcute,                                                      \
+    ___ ___ ___ ___ ___, ___ ___ &kp RA(J) &kp RA(R) ___,                      \
+    &kp RA(X) ___ ___ ___ ___, ___ ___ &kp RA(G) &kp RA(B) &kp RA(DOT),        \
+    ___ ___ ___ ___ ___, ___ ___ ___ ___ ___, ___ ___, ___ ___)                \
+  ZMK_BASE_LAYER(FrCirc,                                                       \
+    ___ ___ ___ ___ ___, ___ ___ &fr_circ_u ___ ___,                           \
+    &fr_circ_a ___ ___ ___ ___, ___ ___ &fr_circ_e &fr_circ_i &fr_circ_o,      \
+    ___ ___ ___ ___ ___, ___ ___ ___ ___ ___, ___ ___, ___ ___)                \
+  ZMK_BASE_LAYER(FrDiaer,                                                      \
+    ___ ___ ___ ___ ___, ___ ___ &kp RA(U) &kp RA(Y) ___,                      \
+    &kp RA(A) ___ ___ ___ ___, ___ ___ &kp RA(E) &kp RA(I) &kp RA(O),          \
+    ___ ___ ___ ___ ___, ___ ___ ___ ___ ___, ___ ___, ___ ___)                \
+  ZMK_BASE_LAYER(FrGlyph,                                                      \
+    ___ ___ ___ ___ ___, ___ ___ ___ ___ ___,                                  \
+    &kp RA(Q) ___ ___ ___ ___, ___ ___ ___ ___ &kp RA(P),                      \
+    ___ ___ &kp RA(C) ___ ___, ___ ___ ___ ___ ___, ___ ___, ___ ___)

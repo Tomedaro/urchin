@@ -6,42 +6,14 @@ build := absolute_path('.build')
 out := absolute_path('firmware')
 draw := absolute_path('draw')
 
-build_matrix := "build.yaml"
+export build_matrix := "build.yaml"
 
-# parse build.yaml and filter targets by expression
-_parse_targets $expr: _check_yq_version
-    #!/usr/bin/env bash
-    attrs="[.board, .shield, .snippet, .\"artifact-name\", .\"cmake-args\"]"
-    filter="(($attrs | map(. // [.]) | combinations), ((.include // {})[] | $attrs)) | join(\",\")"
-    echo "$(yq -r "$filter" {{build_matrix}} | grep -v "^," | grep -i "${expr/#all/.*}")"
-
-# build firmware for single board & shield combination
-_build_single $board $shield $snippet $artifact cmake_args *west_args:
+# Build firmware for matching targets.
+[positional-arguments]
+build expr *west_args: _check_yq_version
     #!/usr/bin/env bash
     set -euo pipefail
-    artifact="${artifact:-${shield:+${shield// /+}-}${board//\//_}}"
-    build_dir="{{ build / '$artifact' }}"
-
-    echo "Building firmware for $artifact..."
-    west build -s zmk/app -d "$build_dir" -b $board {{ west_args }} ${snippet:+-S "$snippet"} -- \
-        -DZMK_CONFIG="{{ config }}" ${shield:+-DSHIELD="$shield"} {{ cmake_args }}
-
-    if [[ -f "$build_dir/zephyr/zmk.uf2" ]]; then
-        mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.uf2" "{{ out }}/$artifact.uf2"
-    else
-        mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.bin" "{{ out }}/$artifact.bin"
-    fi
-
-# build firmware for matching targets
-build expr *west_args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    targets=$(just build_matrix={{build_matrix}} _parse_targets {{ expr }})
-
-    [[ -z $targets ]] && echo "No matching targets found. Aborting..." >&2 && exit 1
-    echo "$targets" | while IFS=, read -r board shield snippet artifact cmake_args; do
-        just _build_single "$board" "$shield" "$snippet" "$artifact" "$cmake_args" {{ west_args }}
-    done
+    python3 scripts/build_matrix.py build "$@"
 
 # clear build cache and artifacts
 clean:
@@ -55,38 +27,12 @@ clean-all: clean
 clean-nix:
     nix-collect-garbage --delete-old
 
-# parse & plot keymap
-draw: _check_yq_version
+# Parse and draw every layer using the Urchin module's physical geometry.
+draw:
     #!/usr/bin/env bash
     set -euo pipefail
-    keymap -c "{{ draw }}/config.yaml" parse -z "{{ config }}/base.keymap" --virtual-layers Combos >"{{ draw }}/base.yaml"
-    yq -Yi '.combos.[].l = ["Combos"]' "{{ draw }}/base.yaml"
-    keymap -c "{{ draw }}/config.yaml" draw "{{ draw }}/base.yaml" -k "ferris/sweep" >"{{ draw }}/base.svg"
-
-    jq_expr='
-        def extract_label: if type == "string" then . else .t end;
-        def is_transparent: type == "object" and (.type == "trans" or .type == "held");
-        .layers = {
-        Base: [
-            [.layers.Base, .layers.Nav, .layers.Fn, .layers.Num, .layers.Sys] | transpose[] |
-            (.[0] | if type == "string" then {t: .} else . end) as $base |
-            (.[1] | if is_transparent then null else extract_label end) as $nav |
-            (.[2] | if is_transparent then null else extract_label end) as $fn |
-            (.[3] | if is_transparent then null else extract_label end) as $num |
-            (.[4] | if is_transparent then null else extract_label end) as $sys |
-            $base
-            + (if $nav == null then {} else {tr: $nav} end)
-            + (if $fn == null then {} else {tl: $fn} end)
-            + (if $num == null then {} else {bl: $num} end)
-            + (if $sys == null then {} else {br: $sys} end)
-        ],
-        Combos: .layers.Combos
-        } |
-        .combos = [.combos[] | .l = ["Combos"]]
-    '
-    yq -y "$jq_expr" "{{ draw }}/base.yaml" >"{{ draw }}/overview.yaml"
-    keymap -c "{{ draw }}/config.yaml" draw "{{ draw }}/overview.yaml" -k "ferris/sweep" >"{{ draw }}/overview.svg"
-    sed -i '/<text.*class="label"/d' "{{ draw }}/overview.svg"
+    keymap -c "{{ draw }}/config.yaml" parse -z "{{ config }}/base.keymap" >"{{ draw }}/base.yaml"
+    keymap -c "{{ draw }}/config.yaml" draw "{{ draw }}/base.yaml" -d "modules/boards/urchin/boards/shields/urchin/urchin-layouts.dtsi" >"{{ draw }}/base.svg"
 
 # initialize west
 init:
@@ -94,15 +40,9 @@ init:
     west update --fetch-opt=--filter=blob:none
     west zephyr-export
 
-# List build targets. The sed chain removes version and build variants,
-# and prints the shield (if given) or otherwise the board name.
-list:
-    @just build_matrix={{build_matrix}} _parse_targets all \
-        | sed 's|[@/][^,]*,|,|' \
-        | sed 's|\([^,]*\),\([^,]\+\),.*|\2|' \
-        | sed 's|\([^,]*\),,.*|\1|' \
-        | sort \
-        | column
+# List build targets.
+list: _check_yq_version
+    @python3 scripts/build_matrix.py list
 
 # update west
 update:

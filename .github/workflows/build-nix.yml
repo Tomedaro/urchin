@@ -5,11 +5,40 @@ on:
     paths:
       - config/**
       - build.yaml
+      - Justfile
+      - scripts/**
+      - tests/**
+      - nix/**
+      - flake.*
+      - .github/workflows/build-nix.yml
+  pull_request:
+    paths:
+      - config/**
+      - build.yaml
+      - Justfile
+      - scripts/**
+      - tests/**
+      - nix/**
+      - flake.*
+      - .github/workflows/build-nix.yml
 
+permissions:
+  contents: read
 jobs:
   build:
-    uses: urob/zmk-actions/.github/workflows/build-user-config.yml@main
-    with:
-      # Set to 'gnuarmemb' (fastest), 'zephyr' or, 'zephyr-full' (most
-      # compatible). ZMK Studio requires 'zephyr-full'.
-      toolchain: zephyr
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@ab739621df7a23f52766f9ccc97f38da6b7af14f # v31.10.5
+      - name: Set up build environment
+        run: nix develop --command just init
+      - name: Build all firmware targets
+        run: nix develop --command just build all
+      - name: Upload firmware
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firmware-nix
+          path: firmware/
+          if-no-files-found: error

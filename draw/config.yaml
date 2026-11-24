@@ -175,7 +175,8 @@ parse_config:
 draw_config:
   append_colon_to_layer_header: false
   dark_mode: false
-  footer_text: "urob/zmk-config"
+  separate_combo_diagrams: true
+  footer_text: "Urchin"
   glyph_tap_size: 15
   glyph_hold_size: 12
   glyph_shifted_size: 10
@@ -188,20 +189,8 @@ draw_config:
     svg path { fill: inherit; }
 
     svg.keymap {
-        --color-bg:      #7c6f64;
-        --color-key:     #fbf1c7;
-        --color-text:    #3c3836;
-        --color-ghost:   #928374;
-        --color-dendron: #d5c4a1;
-        --color-held:    #bdae93;
-
-        --color-fn:      #458588;
-        --color-nav:     #d79921;
-        --color-num:     #d65d0e;
-        --color-sys:     #689d6a;
-
-        fill: var(--color-text);
-        background-color: var(--color-bg);
+        fill: #3c3836;
+        background-color: #7c6f64;
         font-family: Calibri, system-ui, sans-serif;
         font-size: 16px;
         font-kerning: normal;
@@ -228,46 +217,29 @@ draw_config:
     text.combo.hold, text.combo.shifted, text.combo.left, text.combo.right { font-size: 8px; }
 
     text.label, text.footer {
-        fill: var(--color-key);
-        stroke: var(--color-bg);
+        fill: #3c3836;
+        stroke: #fbf1c7;
         stroke-width: 4;
         paint-order: stroke;
     }
     text.label  { font-weight: bold; text-anchor: start; }
     text.footer { text-anchor: end; dominant-baseline: auto; }
 
-    rect.key, rect.combo, rect.combo-separate { fill: var(--color-key); stroke-width: 0; }
-    rect.held, rect.combo.held                { fill: var(--color-held); }
-    .layer-Combos rect.key                    { fill: var(--color-ghost); }
+    rect.key, rect.combo, rect.combo-separate { fill: #fbf1c7; stroke-width: 0; }
+    rect.held, rect.combo.held                { fill: #bdae93; }
 
-    path.combo { stroke: var(--color-dendron); stroke-width: 2; stroke-dasharray: 2, 3; opacity: 0.45; fill: none; }
+    path.combo { stroke: #d5c4a1; stroke-width: 2; stroke-dasharray: 2, 3; opacity: 0.45; fill: none; }
 
-    text.tl, use.tl { fill: var(--color-fn); }
-    text.tr, use.tr { fill: var(--color-nav); }
-    text.bl, use.bl { fill: var(--color-num); }
-    text.br, use.br { fill: var(--color-sys); }
+    text.tl, use.tl { fill: #458588; }
+    text.tr, use.tr { fill: #875e00; }
+    text.bl, use.bl { fill: #a64100; }
+    text.br, use.br { fill: #356756; }
 
-    .keypos-30 text.hold { fill: var(--color-nav); }
-    .keypos-31 text.hold { fill: var(--color-fn); }
-    .keypos-32 text.hold { fill: var(--color-num); font-size: 15px; }
-    .keypos-32 text.tap  { fill: var(--color-num); }
+    .keypos-30 text.hold { fill: #875e00; }
+    .keypos-31 text.hold { fill: #356e70; }
+    .keypos-32 text.hold { fill: #a64100; font-size: 15px; }
+    .keypos-32 text.tap  { fill: #a64100; }
     .keypos-33 text.hold { font-size: 15px; }
 
     .icon-tabler > path                             { fill: inherit; stroke: inherit; stroke-width: 2; }
     .icon-tabler > path[stroke="none"][fill="none"] { visibility: hidden; }
-
-    @media (prefers-color-scheme: dark) {
-        svg.keymap {
-            --color-bg:      #a89984;
-            --color-key:     #282828;
-            --color-text:    #ebdbb2;
-            --color-ghost:   #928374;
-            --color-dendron: #504945;
-            --color-held:    #665c54;
-
-            --color-fn:      #458588;
-            --color-nav:     #fabd2f;
-            --color-num:     #d65d0e;
-            --color-sys:     #689d6a;
-        }
-    }
