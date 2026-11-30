@@ -42,6 +42,9 @@ for typing; it does not open a game's chat. The right outer thumb sends Enter.
 After typing, hold the right inner thumb and tap the `B` position to return
 to Game. Game-specific chat shortcuts and the round trip require testing.
 
+The right half continues the shifted QWERTY rows (`T Y U I O`, `G H J K L`,
+`B N M , P`); `P` occupies the remaining bottom-right position.
+
 French mode uses EurKEY (`eu`) on the host and is intended for the Base
 Colemak layout. Hold either inner thumb for Extend, tap the physical `V`
 position, then release the thumb to toggle French mode. This replaces Insert
