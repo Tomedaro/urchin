@@ -34,8 +34,8 @@ release is based on delivered key and layer events; behavior at the timing
 boundary has not been validated on the wireless split. Do not use reset,
 Bluetooth clear or bootloader casually.
 
-In Game, hold the inner left thumb for GameNum. Tap its far-left top key to
-toggle GameFn; tap it again to turn GameFn off. On GameFn, hold the `V`
+In Game, hold the inner left thumb for GameNum. Tap its far-left home-row key to
+toggle GameFn; tap GameFn's far-left top key to turn it off. On GameFn, hold the `V`
 position for GameAux: its first three home-row keys select Base, Qwerty or
 Game, and its far-left top key mutes. The right inner thumb switches to Base
 for typing; it does not open a game's chat. The right outer thumb sends Enter.
@@ -44,7 +44,7 @@ to Game. Game-specific chat shortcuts and the round trip require testing.
 
 The right half matches Qwerty: `Y U I O P`, `H J K L ;`, `N M , . /`.
 Holding `J`, `K`, `L` or `;` activates Ctrl, Shift, Alt or GUI, respectively.
-The shifted left-hand game layout leaves `T`, `G` and `B` unavailable on Game.
+The shifted left-hand game layout leaves `T`, `G` and `B` on GameNum instead.
 
 French mode uses EurKEY (`eu`) on the host and is intended for the Base
 Colemak layout. Hold either inner thumb for Extend, tap the physical `V`
