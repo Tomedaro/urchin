@@ -295,9 +295,9 @@ ZMK_BASE_LAYER(GameNum,
 // Tap far-left home-row key while holding GAME_NUM to toggle GAME_FN.
 // Unused positions are XXX so this layer stays isolated.
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp F9        &kp N7        &kp N8        &kp N9        &kp T       ,   XXX           XXX           XXX           XXX           XXX         ,
+    &kp F9        &kp N7        &kp N8        &kp N9        &kp T       ,   XXX           XXX           &kp UP        XXX           XXX         ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &tog GAME_FN  &kp N1        &kp N2        &kp N3        &kp G       ,   XXX           XXX           XXX           XXX           XXX         ,
+    &tog GAME_FN  &kp N1        &kp N2        &kp N3        &kp G       ,   XXX           &kp LEFT      &kp DOWN      &kp RIGHT     XXX         ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
     &kp F5        &kp N4        &kp N5        &kp N6        &kp B       ,   XXX           XXX           XXX           XXX           XXX         ,
 //╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯

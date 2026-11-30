@@ -45,6 +45,7 @@ to Game. Game-specific chat shortcuts and the round trip require testing.
 The right half matches Qwerty: `Y U I O P`, `H J K L ;`, `N M , . /`.
 Holding `J`, `K`, `L` or `;` activates Ctrl, Shift, Alt or GUI, respectively.
 The shifted left-hand game layout leaves `T`, `G` and `B` on GameNum instead.
+On GameNum, `I`, `J`, `K`, and `L` positions send Up, Left, Down, and Right.
 
 French mode uses EurKEY (`eu`) on the host and is intended for the Base
 Colemak layout. Hold either inner thumb for Extend, tap the physical `V`
