@@ -42,8 +42,9 @@ for typing; it does not open a game's chat. The right outer thumb sends Enter.
 After typing, hold the right inner thumb and tap the `B` position to return
 to Game. Game-specific chat shortcuts and the round trip require testing.
 
-The right half continues the shifted QWERTY rows (`T Y U I O`, `G H J K L`,
-`B N M , P`); `P` occupies the remaining bottom-right position.
+The right half matches Qwerty: `Y U I O P`, `H J K L ;`, `N M , . /`.
+Holding `J`, `K`, `L` or `;` activates Ctrl, Shift, Alt or GUI, respectively.
+The shifted left-hand game layout leaves `T`, `G` and `B` unavailable on Game.
 
 French mode uses EurKEY (`eu`) on the host and is intended for the Base
 Colemak layout. Hold either inner thumb for Extend, tap the physical `V`

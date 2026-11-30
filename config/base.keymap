@@ -279,11 +279,11 @@ ZMK_BASE_LAYER(Game,
 // Left thumb 1 is always Space. Left thumb 2 is immediate GAME_NUM access.
 // Unused positions are XXX so GAME does not fall through to typing layers.
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp TAB       &kp Q         &kp W         &kp E         &kp R       ,   &kp T         &kp Y         &kp U         &kp I         &kp O       ,
+    &kp TAB       &kp Q         &kp W         &kp E         &kp R       ,   &kp Y         &kp U         &kp I         &kp O         &kp P       ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LSHFT     &kp A         &kp S         &kp D         &kp F       ,   &kp G         &kp H         &kp J         &kp K         &kp L       ,
+    &kp LSHFT     &kp A         &kp S         &kp D         &kp F       ,   &kp H         &hmr LCTRL J  &hmr RSHFT K  &hmr LALT L   &hmr LGUI SEMI,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LCTRL     &kp Z         &kp X         &kp C         &kp V       ,   &kp B         &kp N         &kp M         &kp COMMA     &kp P       ,
+    &kp LCTRL     &kp Z         &kp X         &kp C         &kp V       ,   &kp N         &kp M         &kp COMMA     &kp DOT       &kp FSLH    ,
 //╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
                                               &kp SPACE     &mo GAME_NUM,   TO_DEF        &kp RET
 //                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
