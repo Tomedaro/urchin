@@ -2,3 +2,12 @@
 
 #include "zmk-helpers/key-labels/34.h"
 #include "base.keymap"
+
+// Report active layers and pressed key positions to the on-screen HUD.
+/ {
+    layer_signal {
+        compatible = "zmk,layer-signal";
+        heartbeat-ms = <2000>; // Lets a HUD started mid-session catch up.
+        positions;
+    };
+};

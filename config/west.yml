@@ -28,6 +28,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: duckyb
       url-base: https://github.com/duckyb
+    - name: rafaelromao
+      url-base: https://github.com/rafaelromao
 
   projects:
     - name: zmk
@@ -45,6 +47,11 @@ manifest:
     - name: zmk-helpers
       path: modules/zmk/helpers
       revision: 0b9e9d1dd9e86f70b4c8c2b0fab55c4f90c9d2e3 # main (4/19/2026)
+    # Keep in step with nix/zmk-layer-hud.nix: both halves speak one protocol.
+    - name: zmk-layer-hud
+      remote: rafaelromao
+      path: modules/zmk/layer-hud
+      revision: ddf52fb44a29fd7de2b260a465604c016b934458 # v1.2.0
     - name: zmk-leader-key
       path: modules/zmk/leader-key
       revision: 749f7faf65cc4105c82fbe64cfaa7e09a8a63605 # main (4/19/2026)
