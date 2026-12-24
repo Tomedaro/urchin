@@ -20,6 +20,16 @@
     systems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
     forAllSystems = nixpkgs.lib.genAttrs systems;
   in {
+    packages = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-linux"] (
+      system: let
+        pkgs = nixpkgs.legacyPackages.${system};
+      in {
+        zmk-layer-hud = pkgs.callPackage ./nix/zmk-layer-hud.nix {
+          keymap-drawer = pkgs.python3Packages.callPackage ./nix/keymap-drawer.nix {};
+        };
+      }
+    );
+
     devShells = forAllSystems (
       system: let
         pkgs = nixpkgs.legacyPackages.${system};

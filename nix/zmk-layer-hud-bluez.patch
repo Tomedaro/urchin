@@ -1,0 +1,336 @@
+diff --git a/host/bluez.py b/host/bluez.py
+new file mode 100644
+index 0000000..0e37c89
+--- /dev/null
++++ b/host/bluez.py
+@@ -0,0 +1,92 @@
++"""The keyboard's GATT signal on Linux, read over the connection BlueZ already has.
++
++A bonded keyboard in use is connected to the system and no longer advertises, so a scan never finds
++it, and bleak ends every session with Device1.Disconnect, which takes the keyboard away from the
++system too. BlueZ hands the characteristics of a connected device to any D-Bus client, so this asks
++for notifications on ours and never connects or disconnects anything: closing the bus ends them.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import contextlib
++from typing import NamedTuple
++
++from dbus_fast import BusType, Message, MessageType
++from dbus_fast.aio import MessageBus
++
++BLUEZ = "org.bluez"
++DEVICE = "org.bluez.Device1"
++CHARACTERISTIC = "org.bluez.GattCharacteristic1"
++
++
++class Found(NamedTuple):
++    name: str
++    device: str   # D-Bus paths
++    char: str
++
++
++async def _call(bus, destination, path, interface, member, signature="", body=()):
++    reply = await bus.call(Message(destination=destination, path=path, interface=interface, member=member,
++                                   signature=signature, body=list(body)))
++    if reply.message_type == MessageType.ERROR:
++        raise RuntimeError(f"{member}: {reply.error_name}: {' '.join(map(str, reply.body))}")
++    return reply.body
++
++
++async def find(uuid, address=None, name=None):
++    """The connected device with the characteristic `uuid`, or None."""
++    bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
++    try:
++        objects, = await _call(bus, BLUEZ, "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects")
++    finally:
++        bus.disconnect()
++    for path, interfaces in objects.items():
++        props = {k: v.value for k, v in interfaces.get(DEVICE, {}).items()}
++        if not (props.get("Connected") and props.get("ServicesResolved")):
++            continue
++        label = props.get("Name") or props.get("Address", "")
++        if address and props.get("Address", "").lower() != address.lower():
++            continue
++        if name and name.lower() not in label.lower():
++            continue
++        for char, theirs in objects.items():
++            if char.startswith(path + "/") and CHARACTERISTIC in theirs \
++                    and theirs[CHARACTERISTIC]["UUID"].value == uuid:
++                return Found(label, path, char)
++    return None
++
++
++@contextlib.asynccontextmanager
++async def notifications(found, on_value):
++    """Notifications of `found` to on_value(bytes), as an event set when the keyboard is gone."""
++    gone = asyncio.Event()
++
++    def on_message(msg):
++        if msg.message_type != MessageType.SIGNAL:
++            return
++        if msg.member == "PropertiesChanged":
++            interface, changed = msg.body[0], msg.body[1]
++            if msg.path == found.char and interface == CHARACTERISTIC and "Value" in changed:
++                on_value(bytes(changed["Value"].value))
++            elif msg.path == found.device and interface == DEVICE and "Connected" in changed \
++                    and not changed["Connected"].value:
++                gone.set()
++        elif msg.member == "InterfacesRemoved" and msg.body[0] == found.char:
++            gone.set()      # the services were read again, as after new firmware
++        elif msg.member == "NameOwnerChanged" and msg.body[0] == BLUEZ:
++            gone.set()      # bluetoothd stopped or restarted
++
++    bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
++    try:
++        bus.add_message_handler(on_message)
++        for rule in (f"type='signal',sender='{BLUEZ}',member='PropertiesChanged',path='{found.char}'",
++                     f"type='signal',sender='{BLUEZ}',member='PropertiesChanged',path='{found.device}'",
++                     f"type='signal',sender='{BLUEZ}',member='InterfacesRemoved'",
++                     f"type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='{BLUEZ}'"):
++            await _call(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
++                        "AddMatch", "s", [rule])
++        await _call(bus, BLUEZ, found.char, CHARACTERISTIC, "StartNotify")
++        yield gone
++    finally:
++        bus.disconnect()
+diff --git a/host/bluez_test.py b/host/bluez_test.py
+new file mode 100644
+index 0000000..8be9317
+--- /dev/null
++++ b/host/bluez_test.py
+@@ -0,0 +1,169 @@
++"""BleReader on Linux against a stand-in for BlueZ on a D-Bus daemon of the test's own."""
++
++import asyncio
++import os
++import shutil
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++import unittest
++from unittest import mock
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++
++import signal_frame  # noqa: E402
++from hudfeed import BLE_SIGNAL_UUID, BleReader  # noqa: E402
++
++try:
++    from dbus_fast import BusType, PropertyAccess
++    from dbus_fast.aio import MessageBus
++    from dbus_fast.service import ServiceInterface, dbus_method, dbus_property
++except ImportError:
++    MessageBus = None
++
++CONFIG = """<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
++ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
++<busconfig><listen>unix:tmpdir=/tmp</listen><auth>EXTERNAL</auth>
++<policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy>
++</busconfig>"""
++
++
++def frame(kind, payload):
++    body = bytes([1, kind, len(payload)]) + bytes(payload)
++    return b"\xa5\x5a" + body + bytes([signal_frame.crc8(body)])
++
++
++def fakes(calls):
++    class Device(ServiceInterface):
++        def __init__(self):
++            super().__init__("org.bluez.Device1")
++            self.connected = True
++
++        @dbus_property(access=PropertyAccess.READ)
++        def Address(self) -> "s":  # noqa: F821
++            return "F5:52:00:00:00:01"
++
++        @dbus_property(access=PropertyAccess.READ)
++        def Name(self) -> "s":  # noqa: F821
++            return "Urchin"
++
++        @dbus_property(access=PropertyAccess.READ)
++        def Connected(self) -> "b":  # noqa: F821
++            return self.connected
++
++        @dbus_property(access=PropertyAccess.READ)
++        def ServicesResolved(self) -> "b":  # noqa: F821
++            return self.connected
++
++        @dbus_method()
++        def Connect(self):
++            calls.append("Connect")
++
++        @dbus_method()
++        def Disconnect(self):
++            calls.append("Disconnect")
++
++    class Characteristic(ServiceInterface):
++        def __init__(self):
++            super().__init__("org.bluez.GattCharacteristic1")
++
++        @dbus_property(access=PropertyAccess.READ)
++        def UUID(self) -> "s":  # noqa: F821
++            return BLE_SIGNAL_UUID
++
++        @dbus_property(access=PropertyAccess.READ)
++        def Value(self) -> "ay":  # noqa: F821
++            return b""
++
++        @dbus_method()
++        def StartNotify(self):
++            calls.append("StartNotify")
++
++    return Device(), Characteristic()
++
++
++@unittest.skipUnless(sys.platform == "linux" and MessageBus and shutil.which("dbus-daemon"),
++                     "needs Linux, dbus-fast and dbus-daemon")
++class BluezReaderTest(unittest.TestCase):
++    def setUp(self):
++        conf = tempfile.NamedTemporaryFile("w", suffix=".conf")
++        self.addCleanup(conf.close)
++        conf.write(CONFIG)
++        conf.flush()
++        daemon = subprocess.Popen(["dbus-daemon", f"--config-file={conf.name}", "--nofork", "--print-address"],
++                                  stdout=subprocess.PIPE, text=True)
++        self.addCleanup(lambda: (daemon.terminate(), daemon.wait(), daemon.stdout.close()))
++        env = mock.patch.dict(os.environ, DBUS_SYSTEM_BUS_ADDRESS=daemon.stdout.readline().strip())
++        env.start()
++        self.addCleanup(env.stop)
++
++        self.loop = asyncio.new_event_loop()
++        thread = threading.Thread(target=self.loop.run_forever, daemon=True)
++        thread.start()
++        self.addCleanup(lambda: (self.loop.call_soon_threadsafe(self.loop.stop), thread.join(), self.loop.close()))
++        self.calls, self.out, self.log = [], [], []
++        self.device, self.char = fakes(self.calls)
++
++        async def serve():
++            bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
++            bus.export("/org/bluez/hci0/dev_1", self.device)
++            bus.export("/org/bluez/hci0/dev_1/service1/char1", self.char)
++            await bus.request_name("org.bluez")
++            return bus
++        bus = self.on_bus(serve())
++
++        async def leave():
++            bus.disconnect()
++        self.addCleanup(lambda: self.on_bus(leave()))
++
++    def on_bus(self, coro):
++        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(5)
++
++    def changed(self, interface, **props):
++        async def say():
++            interface.emit_properties_changed(props)
++        self.on_bus(say())
++
++    def reader(self, **kw):
++        reader = BleReader(self.out.append, rescan=0.05, log=self.log.append, **kw)
++        reader.start()
++        self.addCleanup(reader.stop)
++        return reader
++
++    def until(self, check):
++        deadline = time.monotonic() + 5
++        while not check():
++            self.assertLess(time.monotonic(), deadline, (self.calls, self.out, self.log))
++            time.sleep(0.01)
++
++    def layers(self):
++        return [m["ids"] for m in self.out if m["kind"] == "layers"]
++
++    def test_reads_the_connected_keyboard_and_leaves_its_connection_alone(self):
++        reader = self.reader()
++        self.until(lambda: "StartNotify" in self.calls)
++        self.changed(self.char, Value=frame(signal_frame.KIND_LAYERS, (1 << 10).to_bytes(4, "little")))
++        self.until(lambda: [10] in self.layers())
++        reader.stop()
++        self.until(lambda: not any(t.name == "ble-read" for t in threading.enumerate()))
++        self.assertEqual(["StartNotify"], self.calls)
++
++    def test_reads_again_after_the_keyboard_comes_back(self):
++        self.reader()
++        self.until(lambda: self.calls == ["StartNotify"])
++        self.device.connected = False
++        self.changed(self.device, Connected=False)
++        self.until(lambda: any("gone" in line for line in self.log))
++        self.device.connected = True
++        self.until(lambda: self.calls == ["StartNotify", "StartNotify"])
++
++    def test_another_address_is_not_read(self):
++        self.reader(address="00:00:00:00:00:00")
++        self.until(lambda: self.log)
++        self.assertEqual([], self.calls)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/host/hudfeed.py b/host/hudfeed.py
+index 24bf87a..7e2ff4e 100644
+--- a/host/hudfeed.py
++++ b/host/hudfeed.py
+@@ -431,7 +431,7 @@ class BleReader:
+     the keyboard has to be bonded to this host already — pair it with the OS first, this cannot do
+     it. And a keyboard connected as a HID peripheral stops advertising, so scanning never finds it
+     while it is in use. On macOS the connected keyboard is asked of CoreBluetooth instead
+-    (_connected_macos); on Linux give `ble: {address: ...}`, its MAC address."""
++    (_connected_macos), and on Linux of BlueZ (host/bluez.py)."""
+ 
+     def __init__(self, emit, address=None, name=None, rescan=2.0, log=print, raw=False,
+                  dead_key_ms=DEAD_KEY_MS, altgr=False):
+@@ -510,7 +510,49 @@ class BleReader:
+                 return BLEDevice(p.identifier().UUIDString(), p.name(), (p, self._manager))
+         return None
+ 
++    async def _loop_bluez(self):
++        import bluez
++        said = None
++        while not self._stop.is_set():
++            note = None
++            try:
++                found = await bluez.find(BLE_SIGNAL_UUID, self.address, self.name)
++                if found is None:
++                    note = "no keyboard connected over BLE has the layer signal yet"
++                else:
++                    await self._session_bluez(bluez, found)
++            except Exception as e:
++                note = f"BLE not read ({type(e).__name__}: {e})"
++            if note and note != said:
++                self.log(f"hudfeed: {note}")
++            said = note
++            await self._pause(self.rescan)
++
++    async def _session_bluez(self, bluez, found):
++        """Reads the keyboard over the system's own connection until it drops."""
++        import time
++        stream = Stream(self.emit, found.name, self.dead_key_ms, self.raw, self.log, self.altgr)
++        self._streams.add(stream)
++        try:
++            async with bluez.notifications(
++                    found, lambda data: stream.feed(data, int(time.monotonic() * 1000))) as gone:
++                self.log(f"hudfeed: reading {found.name} over BLE")
++                self.emit({"kind": "device", "name": found.name})
++                while not gone.is_set() and not self._stop.is_set():
++                    timeout = self.dead_key_ms / 1000 if stream.decoder.pending else 0.5
++                    try:
++                        await asyncio.wait_for(gone.wait(), timeout=timeout)
++                    except asyncio.TimeoutError:
++                        stream.idle(int(time.monotonic() * 1000))
++                if gone.is_set():
++                    self.log(f"hudfeed: {found.name} over BLE gone")
++        finally:
++            self._streams.discard(stream)
++            stream.close()
++
+     async def _loop(self):
++        if sys.platform == "linux":
++            return await self._loop_bluez()
+         from bleak import BleakClient
+         # A machine with no Bluetooth fails every scan, for ever. Saying so once
+         # is useful; saying so every rescan fills $STATE/hudfeed.log with one line

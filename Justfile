@@ -34,6 +34,14 @@ draw:
     keymap -c "{{ draw }}/config.yaml" parse -z "{{ config }}/base.keymap" >"{{ draw }}/base.yaml"
     keymap -c "{{ draw }}/config.yaml" draw "{{ draw }}/base.yaml" -d "modules/boards/urchin/boards/shields/urchin/urchin-layouts.dtsi" >"{{ draw }}/base.svg"
 
+# Write what the live HUD draws (draw/hud.definitions.json) from the keymap.
+hud: _check_yq_version
+    #!/usr/bin/env bash
+    set -euo pipefail
+    keymap -c "{{ draw }}/config.yaml" parse -z "{{ config }}/base.keymap" |
+        yq -y '.layout = {dts_layout: "modules/boards/urchin/boards/shields/urchin/urchin-layouts.dtsi"}' >"{{ draw }}/hud-keymap.yaml"
+    ZMKHUD_CONFIG="{{ draw }}/hud.yaml" nix run .#zmk-layer-hud -- import
+
 # initialize west
 init:
     west init -l config

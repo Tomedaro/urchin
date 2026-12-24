@@ -7,3 +7,5 @@ firmware
 zmk
 draw/base.yaml
 draw/overview.yaml
+draw/hud-keymap.yaml
+draw/hud.definitions.json

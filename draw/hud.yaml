@@ -1,0 +1,11 @@
+# Config of the live HUD (zmk-layer-hud). `just hud` writes hud.definitions.json
+# beside it from the keymap; the HUD draws from that file.
+keymap: hud-keymap.yaml
+drawer_config: config.yaml
+
+title: Urchin
+
+# The HUD keeps one value for all combos: the slow set in config/combos.dtsi,
+# which also covers the fast one.
+combo_term_ms: 30
+combo_idle_ms: 50

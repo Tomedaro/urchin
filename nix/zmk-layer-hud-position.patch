@@ -1,0 +1,14 @@
+diff --git a/host/linux/panel.py b/host/linux/panel.py
+index 668f9af..b527492 100644
+--- a/host/linux/panel.py
++++ b/host/linux/panel.py
+@@ -235,7 +235,8 @@ def main():
+     top = min((w["at"][1] - info["y"] for w in tiled), default=info["reserved"][1]) + INSET
+     right_edge = max((w["at"][0] + w["size"][0] - info["x"] for w in tiled),
+                      default=monitor.get_geometry().width - info["reserved"][2])
+-    right = monitor.get_geometry().width - right_edge + INSET
++    # Tiled windows can reach past the monitor's edge (a scrolling layout's columns); the HUD cannot.
++    right = max(0, monitor.get_geometry().width - right_edge) + INSET
+     geo = monitor.get_geometry()
+     # Where it was dragged to last, while that is still on this monitor.
+     saved = load_position()
