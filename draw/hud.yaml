@@ -9,3 +9,8 @@ title: Urchin
 # which also covers the fast one.
 combo_term_ms: 30
 combo_idle_ms: 50
+
+# nix/zmk-layer-hud-theme.css colours the dark keys only, so the box that
+# switches to light ones is left out.
+hud: { dark: 1 }
+stats: { theme: false }

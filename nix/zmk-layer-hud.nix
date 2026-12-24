@@ -52,6 +52,9 @@ stdenvNoCC.mkDerivation rec {
     ./zmk-layer-hud-bluez.patch
     # Columns past the monitor's edge would place the HUD off-screen.
     ./zmk-layer-hud-position.patch
+    # Drag the HUD to another monitor, or `zmk-layer-hud screen`; upstream always
+    # takes the external one.
+    ./zmk-layer-hud-screen.patch
   ];
 
   # `start` appends keybinds to ~/.config/hypr/hyprland.lua, which Home Manager
@@ -59,6 +62,7 @@ stdenvNoCC.mkDerivation rec {
   postPatch = ''
     substituteInPlace host/linux/hud.sh \
       --replace-fail '"$FEED_PYTHON" "$ROOT/host/shortcuts.py"' ""
+    cat ${./zmk-layer-hud-theme.css} >> hud/hud.css
   '';
 
   dontBuild = true;

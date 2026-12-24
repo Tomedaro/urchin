@@ -101,10 +101,12 @@ xdg-open draw/base.svg
 ```sh
 nix develop --command just hud    # after a keymap change: write draw/hud.definitions.json
 export ZMKHUD_CONFIG=$PWD/draw/hud.yaml
-nix run .#zmk-layer-hud -- start  # also: stop, toggle, status, doctor, log
+nix run .#zmk-layer-hud -- start  # also: stop, toggle, screen, status, doctor, log
 ```
 
-Settings are in [`draw/hud.yaml`](draw/hud.yaml). Over USB, reading the signal needs the package's udev rule: add the package to `services.udev.packages` in the NixOS configuration. The upstream `setup`, `update` and `autostart` commands do not apply to the Nix package, and it does not write the `shortcuts:` keybinds, because Home Manager owns the Hyprland config; bind `zmk-layer-hud toggle` there.
+Drag the HUD to move it. Dragged across the edge to the other monitor, it hops there; drag it again to place it. `zmk-layer-hud screen` moves it too. It opens on that monitor from then on, and on another one while that is unplugged.
+
+Settings are in [`draw/hud.yaml`](draw/hud.yaml), colours in [`nix/zmk-layer-hud-theme.css`](nix/zmk-layer-hud-theme.css). Over USB, reading the signal needs the package's udev rule: add the package to `services.udev.packages` in the NixOS configuration. The upstream `setup`, `update` and `autostart` commands do not apply to the Nix package, and it does not write the `shortcuts:` keybinds, because Home Manager owns the Hyprland config; bind `zmk-layer-hud toggle` there.
 
 The firmware module in `config/west.yml` and the package in [`nix/zmk-layer-hud.nix`](nix/zmk-layer-hud.nix) pin the same upstream revision. Change them together: they share a wire protocol.
 

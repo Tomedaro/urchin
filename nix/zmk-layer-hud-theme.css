@@ -1,0 +1,90 @@
+
+/* Amber Cathode, appended to hud/hud.css: the palette of the desktop bar, from
+   modules/themes/amber-cathode.nix in the NixOS configuration. It restyles the dark keys, so
+   draw/hud.yaml sets `dark: 1` and leaves out the box that switches to light ones. */
+:root {
+  --canvas: #0c0a04; --surface: #110e06; --hover: #1b1608; --selected: #221a08;
+  --text: #e07828; --muted: #b67432; --accent: #ffb000; --focus: #ffc844;
+  --border: #2a2208; --control: #9d7527; --success: #a8b84a; --error: #ff6622;
+
+  --panel: rgba(12, 10, 4, var(--panel-alpha)); --panel-border: var(--control);
+  --pressed: var(--accent); --combo: var(--focus);
+  --chip: var(--border); --chip-fg: var(--text); --chip-vim: var(--focus); --chip-insert: var(--success);
+  --chip-raw: var(--error); --chip-off: var(--muted); --chip-layer: var(--accent);
+  --font: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}
+#hud, #stats, .key, .key::before, .key::after, .chip, #keys .chip, .combo-pill, #stats .stat,
+#stats .layer-pick, #side, #fit, #hide, #close { border-radius: 2px; }
+
+/* The panel's own sheet hides the board's border, so the frame is a shadow. */
+#hud, #stats { border-color: transparent; box-shadow: inset 0 0 0 1px var(--control); }
+
+body.dark {
+  --key-bg: var(--hover); --key-fg: var(--accent); --key-dim: #7a5a24; --key-border: #57411a;
+  --held: #3a2a08; --heat-live: #3a2a08;
+}
+body.dark .key .hold, body.dark .key .shifted { color: var(--text); }
+body.dark .key.trans, body.dark .key.blank, body.dark .key.ghost { background: var(--surface); border-color: var(--border); }
+body.dark .key.trans .hold, body.dark .key.trans .shifted { color: var(--key-dim); }
+body.dark #board.momentary .key, body.dark #board.vim .key, body.dark #board.vim-insert .key,
+body.dark #board.vim-cmdline .key { background: var(--selected); border-color: var(--control); }
+body.dark #board.momentary .key.trans, body.dark #board.momentary .key.blank { background: var(--surface); border-color: var(--border); }
+body.dark #board .key.activator { background: var(--held); --ring: var(--focus); }
+.key.mod { --ring: var(--success); }
+
+/* A pressed key lights up whole, with dark legends, over whatever heat it has. */
+body.dark #board .key.pressed::before { opacity: 0; }
+body.dark #board .key.pressed, body.dark #board .key.pressed.combo {
+  background: var(--accent); border-color: var(--focus); --key-fg: var(--canvas); --ring: transparent;
+  box-shadow: 0 0 0 1px var(--focus), 0 0 16px rgba(255, 176, 0, 0.55);
+}
+body.dark #board .key.pressed .tap, body.dark #board .key.pressed .hold, body.dark #board .key.pressed .shifted { color: var(--canvas); }
+.key.combo-key { box-shadow: 0 0 0 2px var(--error), 0 0 16px rgba(255, 102, 34, 0.5); }
+
+/* Heat: dim when cold and bright when hot, as phosphor is. */
+body.dark .key.hs1::before, body.dark .key.lh1::before { background: #3a2a08; }
+body.dark .key.hs2::before, body.dark .key.lh2::before { background: #573d09; }
+body.dark .key.hs3::before, body.dark .key.lh3::before { background: #75500a; }
+body.dark .key.hs4::before, body.dark .key.lh4::before { background: #c08008; }
+body.dark .key.hs5::before, body.dark .key.lh5::before { background: #e09a04; }
+body.dark .key.hs6::before, body.dark .key.lh6::before { background: #ffb000; }
+body.dark .key.hs1, body.dark .key.hs2, body.dark .key.hs3,
+body.dark .key.lh1, body.dark .key.lh2, body.dark .key.lh3 { --key-fg: var(--focus); }
+body.dark .key.hs4, body.dark .key.hs5, body.dark .key.hs6,
+body.dark .key.lh4, body.dark .key.lh5, body.dark .key.lh6 { --key-fg: var(--canvas); }
+body.dark .key:is(.hs1, .hs2, .hs3, .lh1, .lh2, .lh3) :is(.hold, .shifted) { color: var(--focus); }
+body.dark .key:is(.hs4, .hs5, .hs6, .lh4, .lh5, .lh6) :is(.hold, .shifted) { color: var(--canvas); }
+
+#layerName, #layer.off #layerName { color: var(--accent); text-shadow: 0 0 10px rgba(255, 176, 0, 0.35); }
+#layer, #layer.off { border-color: var(--control); }
+#layerSub, #status, #title { color: var(--muted); }
+#feed, body.secure #layerSub, body.unwatched #layerSub { color: var(--error); }
+.chip.vim, .chip.insert, .chip.cmdline, .chip.raw, .chip.layer, .chip.off { color: var(--canvas); }
+
+body.dark .combo-pill { background: var(--canvas); border-color: var(--error); color: var(--accent); }
+body.dark .combo-pill .combo-label, body.dark .combo-pill .combo-sub { color: var(--text); }
+.combo-links line { stroke: var(--error); }
+
+#statsHead { color: var(--accent); border-bottom-color: var(--control); }
+#statsHead[href]:hover { color: var(--focus); }
+#stats .stat { background: var(--surface); border-color: var(--border); color: var(--muted); }
+#stats .row b, #stats .stat.mode .row b { color: var(--accent); }
+#stats .stat.mode:hover { background: var(--selected); border-color: var(--control); }
+#stats .stat.mode { grid-column: 1 / -1; }      /* the theme box beside it is left out */
+#stats .layer-pick { -webkit-appearance: none; appearance: none; color: var(--accent); background: var(--hover); border-color: var(--border); }
+#stats .layer-pick:hover { border-color: var(--control); }
+#stats .stat.opacity .slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--accent) var(--fill, 86%), var(--border) var(--fill, 86%)); }
+#stats .stat.opacity .slider::-webkit-slider-thumb, #stats .stat.opacity .slider:hover::-webkit-slider-thumb {
+  background: var(--focus); border-color: var(--control); }
+
+#side, #fit, #hide, #close { background: var(--hover); border-color: var(--border); color: var(--muted); }
+#side:hover, #fit:hover, #hide:hover { background: var(--selected); color: var(--focus); }
+#close:hover { background: var(--error); color: var(--canvas); }
+#fit[aria-pressed="true"] { color: var(--accent); border-color: var(--control); }
+#grip { color: var(--control); }
+#grip:hover { color: var(--focus); }
+
+#keys .chip { color: var(--accent); border-color: var(--control); }
+#keys .chip.special { color: var(--text); }
+#keys .chip.chord { color: var(--focus); }

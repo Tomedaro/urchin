@@ -1,0 +1,291 @@
+diff --git a/docs/cli.md b/docs/cli.md
+index 03973be..a837c10 100644
+--- a/docs/cli.md
++++ b/docs/cli.md
+@@ -9,6 +9,7 @@ Every verb of `zmk-layer-hud`, as its own `--help` prints it. Written by `make c
+ - [`show`](#show) — bring the HUD back on screen
+ - [`hide`](#hide) — take the HUD off screen; it goes on running and counting
+ - [`toggle`](#toggle) — show the HUD if it is hidden, hide it if it is shown
++- [`screen`](#screen) — move the HUD to another monitor, where it stays (Linux)
+ - [`status`](#status) — is it running, and what is it reading
+ - [`session`](#session) — the typing sessions: the active one, naming it, starting or loading another
+ - [`heatmap`](#heatmap) — what the keys glow with: the live heatmap, the session's, or none
+@@ -112,6 +113,20 @@ options:
+   -h, --help  show this help message and exit
+ ```
+ 
++## screen
++
++```text
++usage: zmk-layer-hud screen [-h] [name]
++
++move the HUD to another monitor, where it stays (Linux)
++
++positional arguments:
++  name        the monitor, as hyprctl names it (default: the next one)
++
++options:
++  -h, --help  show this help message and exit
++```
++
+ ## status
+ 
+ ```text
+diff --git a/host/cli.py b/host/cli.py
+index fa71d09..6d6b394 100644
+--- a/host/cli.py
++++ b/host/cli.py
+@@ -295,6 +295,19 @@ def cmd_hide(args):
+     return ask_panel(False)
+ 
+ 
++def cmd_screen(args):
++    """The HUD on another monitor, which it stays on from then on (host/linux/panel.py screen_asked)."""
++    if platform.system() != "Linux":
++        raise Fail("only the Linux panel is moved this way; on macOS, drag it")
++    names = [m["name"] for m in json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"], text=True))]
++    if args.name != "next" and args.name not in names:
++        raise Fail(f"no monitor {args.name!r}; Hyprland has {', '.join(names)}")
++    st = running_panel()
++    panelstate.ask_screen(STATE, args.name)
++    os.kill(st["pid"], panelstate.SIGNAL)
++    return 0
++
++
+ def cmd_toggle(args):
+     st = running_panel()
+     return ask_panel(not st["shown"], st)
+@@ -2021,6 +2034,9 @@ def build_parser():
+     add("show", "bring the HUD back on screen").set_defaults(func=cmd_show)
+     add("hide", "take the HUD off screen; it goes on running and counting").set_defaults(func=cmd_hide)
+     add("toggle", "show the HUD if it is hidden, hide it if it is shown").set_defaults(func=cmd_toggle)
++    s = add("screen", "move the HUD to another monitor, where it stays (Linux)")
++    s.add_argument("name", nargs="?", default="next", help="the monitor, as hyprctl names it (default: the next one)")
++    s.set_defaults(func=cmd_screen)
+ 
+     s = add("status", "is it running, and what is it reading")
+     s.add_argument("--json", action="store_true",
+diff --git a/host/cli_test.py b/host/cli_test.py
+index 22342c4..a80dc93 100644
+--- a/host/cli_test.py
++++ b/host/cli_test.py
+@@ -48,7 +48,7 @@ class Parser(unittest.TestCase):
+     def test_the_documented_verbs_are_all_there(self):
+         expected = {"start", "stop", "restart", "status", "log", "doctor", "setup", "update",
+                     "uninstall", "import", "sync", "keymap", "config", "demo", "poke", "feed",
+-                    "version", "session", "heatmap", "show", "hide", "toggle", "menubar", "autostart", "power"}
++                    "version", "session", "heatmap", "show", "hide", "toggle", "screen", "menubar", "autostart", "power"}
+         self.assertEqual(expected, set(self.verbs))
+ 
+     def test_the_session_verbs_need_no_venv(self):
+diff --git a/host/linux/panel.py b/host/linux/panel.py
+index b527492..26bc46a 100644
+--- a/host/linux/panel.py
++++ b/host/linux/panel.py
+@@ -86,14 +86,22 @@ def load_position():
+         return None
+ 
+ 
+-def save_position(top, right):
++def load_monitor():
++    """The name of the monitor the HUD was put on, or None: it was never moved to one."""
++    try:
++        return (json.loads(POSITION.read_text()).get("linux") or {}).get("monitor")
++    except (OSError, ValueError, AttributeError):
++        return None
++
++
++def save_position(top, right, monitor):
+     try:
+         try:
+             state = json.loads(POSITION.read_text())
+         except (OSError, ValueError):
+             state = {}
+         state = state if isinstance(state, dict) else {}
+-        state["linux"] = {"top": top, "right": right}
++        state["linux"] = {"top": top, "right": right, "monitor": monitor}
+         panelstate.write_json(str(POSITION), state)     # whole or not at all, and this user's alone
+     except OSError as e:
+         print(f"panel: could not save {POSITION}: {e}", file=sys.stderr, flush=True)
+@@ -122,17 +130,23 @@ def cursor():
+         return None
+ 
+ 
+-def pick_monitor():
+-    """(Hyprland's monitor, GDK's) for the HUD: the first that is not the laptop's own (eDP), else
+-    the laptop's, matched by position rather than by assuming GDK and Hyprland number them alike.
+-    (None, None) when Hyprland says nothing, (info, None) while GDK does not have it."""
++def hypr_monitors():
+     try:
+-        monitors = json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"], timeout=5))
++        return json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"], timeout=5))
+     except (OSError, subprocess.SubprocessError, ValueError):
+-        return None, None
++        return []
++
++
++def pick_monitor(wanted=None):
++    """(Hyprland's monitor, GDK's) for the HUD: the one called `wanted` while it is there, else the
++    first that is not the laptop's own (eDP), else the laptop's, matched by position rather than by
++    assuming GDK and Hyprland number them alike.
++    (None, None) when Hyprland says nothing, (info, None) while GDK does not have it."""
++    monitors = hypr_monitors()
+     if not monitors:
+         return None, None
+-    info = next((m for m in monitors if not m["name"].startswith("eDP")), monitors[0])
++    info = next((m for m in monitors if m["name"] == wanted), None) or \
++        next((m for m in monitors if not m["name"].startswith("eDP")), monitors[0])
+     display = Gdk.Display.get_default()
+     for i in range(display.get_n_monitors()):
+         m = display.get_monitor(i)
+@@ -221,7 +235,9 @@ def surface(monitor, page, namespace, width, height, query="", on_size=None):
+ def main():
+     if not GtkLayerShell.is_supported():
+         sys.exit("A Wayland compositor with layer-shell support is required")
+-    info, monitor = pick_monitor()
++    # "want" is where the HUD was put, and "name" where it is: another while that one is unplugged.
++    screen = {"want": load_monitor(), "due": None}
++    info, monitor = pick_monitor(screen["want"])
+     if monitor is None:
+         sys.exit(f"Cannot locate recording monitor {info['name'] if info else '(Hyprland lists none)'} in GDK")
+ 
+@@ -313,6 +329,8 @@ def main():
+         except GLib.Error as e:
+             print(f"panel: cannot open {url}: {e.message}", file=sys.stderr, flush=True)
+ 
++    screen.update(monitor=monitor, name=info["name"])
++
+     # Dragging. A layer surface is not the compositor's to move, so the panel moves it: a press
+     # anywhere but on the page's controls (it says where they are, kind "nodrag") starts a drag,
+     # and the margins follow the pointer until it is let go. The press never reaches the page.
+@@ -365,11 +383,24 @@ def main():
+         if tick:
+             GLib.source_remove(tick)
+         follow()                    # to where it was let go
++        at, start = cursor(), dict(drag)
+         drag.clear()
++        # A layer surface belongs to one monitor, so the HUD stops at its edge while it is dragged.
++        # Hyprland ends the press as the pointer crosses to another, and the HUD goes there with it,
++        # as near to the pointer as it fits.
++        over = at and next((m["name"] for m in hypr_monitors()
++                            if 0 <= at[0] - m["x"] < m["width"] / m["scale"]
++                            and 0 <= at[1] - m["y"] < m["height"] / m["scale"]), None)
++        if over and over != screen["name"]:
++            left = geo.x + geo.width - start["pos"][1] - size[0] + at[0] - start["at"][0]
++            top = geo.y + start["pos"][0] + at[1] - start["at"][1]
++            to_screen(over, lambda to: (top - to.y, to.x + to.width - left - size[0]))
++            return True
++        screen["want"] = screen["name"]
+         if rail is not None:
+             rail.set_size_request(size[0] + pos[1] + INSET, 1)
+             GtkLayerShell.set_exclusive_zone(rail, size[0] + pos[1] + INSET)
+-        save_position(*pos)
++        save_position(*pos, screen["want"])
+         return True
+ 
+     view = hud.get_child()
+@@ -395,7 +426,7 @@ def main():
+             return
+         if not grip and gripped:
+             gripped.clear()
+-            save_position(*pos)
++            save_position(*pos, screen["want"])
+         if [w, h] == size:
+             return
+         wider = w - size[0]
+@@ -443,12 +474,10 @@ def main():
+     # would destroy the windows and leave a panel answering `show` with nothing. So a closed window
+     # is kept, and the surfaces are put on the monitor the panel would pick now and mapped again
+     # whenever monitors come or go, a surface is closed, or `show` finds Hyprland without the HUD's.
+-    screen = {"monitor": monitor, "due": None}
+-
+-    def remap(why):
++    def remap(why, place=lambda to: tuple(pos)):
+         nonlocal geo                # move_to keeps the HUD on it
+         screen["due"] = None
+-        info_now, mon = pick_monitor()
++        info_now, mon = pick_monitor(screen["want"])
+         if mon is None:
+             print(f"panel: {why}; no monitor to put the HUD on yet", file=sys.stderr, flush=True)
+             return False
+@@ -456,8 +485,8 @@ def main():
+         for window in [hud, keys] + ([rail] if rail is not None else []):
+             window.hide()
+             GtkLayerShell.set_monitor(window, mon)
+-        screen["monitor"] = mon
+-        move_to(*pos)               # kept on it, should it be a smaller one
++        screen.update(monitor=mon, name=info_now["name"])
++        move_to(*place(geo))        # kept on it, should it be a smaller one
+         keys.show_all()
+         hud.show_all()
+         if rail is not None and panel.shown:
+@@ -467,6 +496,21 @@ def main():
+         print(f"panel: {why}; the HUD is on {info_now['name']} again", flush=True)
+         return False
+ 
++    def to_screen(name, place=lambda to: tuple(pos)):
++        """The HUD on the monitor `name` from now on: at place(its geometry), (top, right), or as far
++        from the corner as it was."""
++        screen["want"] = name
++        remap(f"moved to {name}", place)
++        save_position(*pos, name)
++
++    def screen_asked(name):
++        """`zmk-layer-hud screen`: the monitor `name`, or the one after the HUD's ("next")."""
++        names = [m["name"] for m in hypr_monitors()]
++        if name == "next" and screen["name"] in names:
++            name = names[(names.index(screen["name"]) + 1) % len(names)]
++        if name in names and name != screen["name"]:
++            to_screen(name)
++
+     def remap_soon(why):
+         # Monitors come and go in bursts, and Hyprland places an output a moment after it appears.
+         if screen["due"] is None:
+@@ -495,8 +539,12 @@ def main():
+         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, quit_host)
+ 
+     def asked(*_):
+-        # `zmk-layer-hud show` / `hide`: what they want is in panel.want.
+-        panel.wake()
++        # `zmk-layer-hud screen` leaves panel.screen; what `show` / `hide` want is in panel.want.
++        name = panelstate.take_screen(RUN)
++        if name is None:
++            panel.wake()
++        else:
++            screen_asked(name)
+         return GLib.SOURCE_CONTINUE
+     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, panelstate.SIGNAL, asked)
+     # Only now, with the handler in: the CLI signals whatever pid this file names.
+diff --git a/host/panelstate.py b/host/panelstate.py
+index e26cb17..2b159dd 100644
+--- a/host/panelstate.py
++++ b/host/panelstate.py
+@@ -37,6 +37,7 @@ import tempfile
+ SIGNAL = signal.SIGUSR2
+ STATE_FILE = "panel.json"
+ WANT_FILE = "panel.want"
++SCREEN_FILE = "panel.screen"
+ CHOICE_FILE = "menubar.json"
+ TOKEN_FILE = "token"
+ WPM_CHOICES = ("current", "average", "top")
+@@ -217,6 +218,20 @@ def ask(d, shown):
+     _write(os.path.join(d, WANT_FILE), {"shown": bool(shown)})
+ 
+ 
++def ask_screen(d, name):
++    """`zmk-layer-hud screen`'s request, written before it sends SIGNAL: a monitor's name, or "next"."""
++    _write(os.path.join(d, SCREEN_FILE), {"screen": name})
++
++
++def take_screen(d):
++    """The monitor asked for since this was last called, or None."""
++    path = os.path.join(d, SCREEN_FILE)
++    w = _load(path)
++    with contextlib.suppress(OSError):
++        os.remove(path)
++    return w["screen"] if w and isinstance(w.get("screen"), str) else None
++
++
+ def wanted(d):
+     """What the command line last asked for, or None."""
+     w = _load(os.path.join(d, WANT_FILE))
