@@ -100,13 +100,20 @@ xdg-open draw/base.svg
 
 ```sh
 nix develop --command just hud    # after a keymap change: write draw/hud.definitions.json
-export ZMKHUD_CONFIG=$PWD/draw/hud.yaml
-nix run .#zmk-layer-hud -- start  # also: stop, toggle, screen, status, doctor, log
 ```
 
-Drag the HUD to move it. Dragged across the edge to the other monitor, it hops there; drag it again to place it. `zmk-layer-hud screen` moves it too. It opens on that monitor from then on, and on another one while that is unplugged.
+The NixOS configuration runs the HUD hidden from login (`urchin-hud.service`), reading [`draw/hud.yaml`](draw/hud.yaml) from `~/Projects/urchin`; a running HUD picks up `just hud` by itself. Super+Alt+K shows or hides it and Super+Alt+Shift+K moves it to the other monitor. `zmk-layer-hud status`, `doctor` and `log` say what it is doing.
 
-Settings are in [`draw/hud.yaml`](draw/hud.yaml), colours in [`nix/zmk-layer-hud-theme.css`](nix/zmk-layer-hud-theme.css). Over USB, reading the signal needs the package's udev rule: add the package to `services.udev.packages` in the NixOS configuration. The upstream `setup`, `update` and `autostart` commands do not apply to the Nix package, and it does not write the `shortcuts:` keybinds, because Home Manager owns the Hyprland config; bind `zmk-layer-hud toggle` there.
+To run it without that configuration, or to try a change to the package, stop the service first:
+
+```sh
+systemctl --user stop urchin-hud
+ZMKHUD_CONFIG=$PWD/draw/hud.yaml nix run .#zmk-layer-hud -- start
+```
+
+Drag the HUD to move it. Dragged across the edge to the other monitor, it hops there; drag it again to place it. It opens on that monitor from then on, and on another one while that is unplugged.
+
+Colours are in [`nix/zmk-layer-hud-theme.css`](nix/zmk-layer-hud-theme.css). Over USB, reading the signal needs the package's udev rule, through `services.udev.packages`. The upstream `setup`, `update` and `autostart` commands do not apply to the Nix package, and it does not write the `shortcuts:` keybinds, because Home Manager owns the Hyprland config.
 
 The firmware module in `config/west.yml` and the package in [`nix/zmk-layer-hud.nix`](nix/zmk-layer-hud.nix) pin the same upstream revision. Change them together: they share a wire protocol.
 
