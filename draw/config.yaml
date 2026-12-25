@@ -31,6 +31,7 @@ parse_config:
     "&kp LC(Z)": Undo
     "&kp LC(LS(Z))": Redo
     "&kp LG(V)": Clipboard
+    "&kp LA(RET)": Fullscreen
     "&kp RA(LBKT)": { "t": "«", "s": "‹" }
     "&kp RA(RBKT)": { "t": "»", "s": "›" }
     "&kp RA(MINUS)": { "t": "–", "s": "—" }

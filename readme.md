@@ -41,13 +41,14 @@ release is based on delivered key and layer events; behavior at the timing
 boundary has not been validated on the wireless split. Do not use reset,
 Bluetooth clear or bootloader casually.
 
-In Game, hold the inner left thumb for GameNum. Tap its far-left home-row key to
+The `N`+`E`+`I` positions together turn Game on from Base or Qwerty, and off
+again, back to the layer it was turned on from. In Game, hold the inner left
+thumb for GameNum. Tap its far-left home-row key to
 toggle GameFn; tap GameFn's far-left top key to turn it off. On GameFn, hold the `V`
 position for GameAux: its first three home-row keys select Base, Qwerty or
 Game, and its far-left top key mutes. The right inner thumb switches to Base
 for typing; it does not open a game's chat. The right outer thumb sends Enter.
-After typing, hold the right inner thumb and tap the `B` position to return
-to Game. Game-specific chat shortcuts and the round trip require testing.
+Game-specific chat shortcuts and the round trip require testing.
 
 The right half matches Qwerty: `Y U I O P`, `H J K L ;`, `N M , . /`.
 Holding `J`, `K`, `L` or `;` activates Ctrl, Shift, Alt or GUI, respectively.
@@ -55,13 +56,16 @@ The shifted left-hand game layout leaves `T`, `G` and `B` on GameNum instead.
 On GameNum, `I`, `J`, `K`, and `L` positions send Up, Left, Down, and Right.
 
 French mode uses EurKEY (`eu`) on the host and is intended for the Base
-Colemak layout. Hold either inner thumb for Extend, tap the physical `V`
-position, then release the thumb to toggle French mode. This replaces Insert
-on Extend. For example, hold the physical `T` position and tap `E` for é;
+Colemak layout. Hold either inner thumb for Extend, tap the physical `G`
+position, then release the thumb to toggle French mode. For example, hold the
+physical `T` position and tap `E` for é;
 hold `F` and tap `E` for ê. Accent holds resolve when another key is pressed,
 which makes fast same-hand rolls more likely to trigger accents.
 
-Super+number workspace actions and desktop shortcuts depend on host bindings.
+On Extend, the physical `B` and `V` positions send F13 and F14, for the host to
+bind; Linux names them `XF86Tools` and `XF86Launch5`. `W`+`F`+`P` sends Alt+Enter,
+the host's fullscreen toggle. Super+number workspace actions and desktop
+shortcuts also depend on host bindings.
 See the keymap source for all bindings and combo layer scopes.
 
 ## Setup and local builds

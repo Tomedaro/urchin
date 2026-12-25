@@ -113,6 +113,7 @@ body.dark .key:is(.hs5, .hs6, .lh5, .lh6) :is(.hold, .shifted) { color: var(--ca
 .wide { position: absolute; left: 50%; top: calc(6 * var(--u)); transform: translateX(-50%); pointer-events: none;
   display: grid; gap: calc(7 * var(--u)); font-size: calc(10.5 * var(--u)); line-height: 1.2; white-space: nowrap; }
 .wide .combo-row { display: flex; align-items: center; gap: calc(9 * var(--u)); }
+.wide .combo-row.right { flex-direction: row-reverse; }
 .wide b { color: #dca06c; font-weight: 600; }
 .wide .lit b { color: var(--focus); text-shadow: 0 0 8px rgba(var(--glow), 0.7); }
 .dots { display: grid; grid-template-columns: repeat(5, auto); gap: calc(1.5 * var(--u)); }

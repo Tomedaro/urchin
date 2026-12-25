@@ -246,9 +246,9 @@ ZMK_BASE_LAYER(NumWord,
 )
 
 #define EXTEND_ROWS \
-    &kp F12 &kp F7 &kp F8 &kp F9 TO_GAME, &kp HOME &kp LC(LEFT) &kp UP &kp LC(RIGHT) &kp END, \
-    &hml LGUI F11 &hml LALT F4 &hml LSHFT F5 &hml LCTRL F6 &sk RALT, &pgdn_gui LGUI PG_DN &kp LEFT &kp DOWN &kp RIGHT &kp PG_UP, \
-    &num_hold NUM F10 &kp F1 &kp F2 &kp F3 &tog FRENCH, &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &kp DEL, \
+    &kp F12 &kp F7 &kp F8 &kp F9 &kp F13, &kp HOME &kp LC(LEFT) &kp UP &kp LC(RIGHT) &kp END, \
+    &hml LGUI F11 &hml LALT F4 &hml LSHFT F5 &hml LCTRL F6 &tog FRENCH, &pgdn_gui LGUI PG_DN &kp LEFT &kp DOWN &kp RIGHT &kp PG_UP, \
+    &num_hold NUM F10 &kp F1 &kp F2 &kp F3 &kp F14, &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &kp DEL, \
     &ctrl_space LCTRL 0 &extend_thumb FN TAB, &extend_thumb FN_R RET &cancel_shift LSHFT K_CANCEL
 
 #define EXTEND_LAYER(name, ...) ZMK_BASE_LAYER(name, __VA_ARGS__)

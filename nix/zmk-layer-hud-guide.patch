@@ -258,10 +258,10 @@ index b1f3a89..9259e51 100644
 +        seams.chips.set(key, chip);
 +        continue;
 +      }
-+      // Keys apart, or more than two: a small map of their half, listed between the halves.
++      // Keys apart, or more than two: a small map of their half, listed between the halves, on its side.
 +      if (!seams.wide) { seams.wide = el("div", "wide"); host.appendChild(seams.wide); }
-+      const chip = el("div", "combo-row"), map = el("span", "dots");
 +      const left = i => i % 10 < 5;
++      const chip = el("div", "combo-row" + (left(c.positions[0]) ? "" : " right")), map = el("span", "dots");
 +      state.data.layout.keys.slice(0, 30).forEach((_, i) => {
 +        if (left(i) === left(c.positions[0])) map.appendChild(el("i", c.positions.includes(i) ? "on" : ""));
 +      });
