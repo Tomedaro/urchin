@@ -16,37 +16,82 @@
 
 /* A comment after a sequence is its legend on the live HUD (`just hud`). */
 
+/* Letters are typed on the EurKEY layout. Shift gives capitals. */
+
 /* German umlauts */
-ZMK_LEADER_SEQUENCE(de_ae,      &uc UC_DE_AE,         A)  // ä
-ZMK_LEADER_SEQUENCE(de_oe,      &uc UC_DE_OE,         O)  // ö
-ZMK_LEADER_SEQUENCE(de_ue,      &uc UC_DE_UE,         U E)  // ü
-ZMK_LEADER_SEQUENCE(de_eszett,  &uc UC_DE_SS,         S)  // ß
+
+// AltGr + Shift + S is §, so ß goes out without the Shift.
+ZMK_MOD_MORPH(de_ss, bindings = <&kp RA(S)>, <&kp RA(S)>; mods = <(MOD_LSFT | MOD_RSFT)>;)
+
+ZMK_LEADER_SEQUENCE(de_ae,      &kp RA(A),       A)  // ä
+ZMK_LEADER_SEQUENCE(de_oe,      &kp RA(O),       O)  // ö
+ZMK_LEADER_SEQUENCE(de_ue,      &kp RA(U),       U E)  // ü
+ZMK_LEADER_SEQUENCE(de_eszett,  &de_ss,          S)  // ß
 
 /* Greek letters */
-ZMK_LEADER_SEQUENCE(el_alpha,   &uc UC_EL_ALPHA,      E A)  // α
-ZMK_LEADER_SEQUENCE(el_beta,    &uc UC_EL_BETA,       E B)  // β
-ZMK_LEADER_SEQUENCE(el_gamma,   &uc UC_EL_GAMMA,      E G)  // γ
-ZMK_LEADER_SEQUENCE(el_delta,   &uc UC_EL_DELTA,      E D)  // δ
-ZMK_LEADER_SEQUENCE(el_epsilon, &uc UC_EL_EPSILON,    E E)  // ε
-ZMK_LEADER_SEQUENCE(el_zeta,    &uc UC_EL_ZETA,       E Z)  // ζ
-ZMK_LEADER_SEQUENCE(el_eta,     &uc UC_EL_ETA,        E H)  // η
-ZMK_LEADER_SEQUENCE(el_theta,   &uc UC_EL_THETA,      E V)  // θ
-ZMK_LEADER_SEQUENCE(el_iota,    &uc UC_EL_IOTA,       E I)  // ι
-ZMK_LEADER_SEQUENCE(el_kappa,   &uc UC_EL_KAPPA,      E K)  // κ
-ZMK_LEADER_SEQUENCE(el_lambda,  &uc UC_EL_LAMBDA,     E L)  // λ
-ZMK_LEADER_SEQUENCE(el_mu,      &uc UC_EL_MU,         E M)  // μ
-ZMK_LEADER_SEQUENCE(el_nu,      &uc UC_EL_NU,         E N)  // ν
-ZMK_LEADER_SEQUENCE(el_xi,      &uc UC_EL_XI,         E X)  // ξ
-ZMK_LEADER_SEQUENCE(el_omikron, &uc UC_EL_OMIKRON,    E O)  // ο
-ZMK_LEADER_SEQUENCE(el_pi,      &uc UC_EL_PI,         E P)  // π
-ZMK_LEADER_SEQUENCE(el_rho,     &uc UC_EL_RHO,        E R)  // ρ
-ZMK_LEADER_SEQUENCE(el_sigma,   &uc UC_EL_SIGMA,      E S)  // σ
-ZMK_LEADER_SEQUENCE(el_tau,     &uc UC_EL_TAU,        E T)  // τ
-ZMK_LEADER_SEQUENCE(el_upsilon, &uc UC_EL_UPSILON,    E U)  // υ
-ZMK_LEADER_SEQUENCE(el_phi,     &uc UC_EL_PHI,        E F)  // ϕ
-ZMK_LEADER_SEQUENCE(el_chi,     &uc UC_EL_CHI,        E C)  // χ
-ZMK_LEADER_SEQUENCE(el_psi,     &uc UC_EL_PSI,        E Y)  // ψ
-ZMK_LEADER_SEQUENCE(el_omega,   &uc UC_EL_OMEGA,      E W)  // ω
+
+// AltGr + M is a dead key: the Greek letter for the key after it. Both are typed once the
+// sequence's own keys are up, since the leader swallows a held key's next release and M is one of
+// them. A held Shift would turn the dead key into Compose, so it is let go first.
+ZMK_MACRO_ONE_PARAM(greek_lower, wait-ms = <0>; tap-ms = <5>;
+    bindings = <&macro_pause_for_release>, <&macro_tap &kp RA(M)>,
+               <&macro_param_1to1>, <&macro_tap &kp MACRO_PLACEHOLDER>;)
+ZMK_MACRO_ONE_PARAM(greek_upper, wait-ms = <0>; tap-ms = <5>;
+    bindings = <&macro_pause_for_release>, <&macro_release &kp LSHFT &kp RSHFT>, <&macro_tap &kp RA(M)>,
+               <&macro_param_1to1>, <&macro_tap &kp MACRO_PLACEHOLDER>;)
+#define GREEK(NAME, KEY) \
+    ZMK_MOD_MORPH(el_ ## NAME, mods = <(MOD_LSFT | MOD_RSFT)>; keep-mods = <(MOD_LSFT | MOD_RSFT)>; \
+                  bindings = <&greek_lower KEY>, <&greek_upper LS(KEY)>;)
+
+GREEK(alpha, A)
+GREEK(beta, B)
+GREEK(gamma, G)
+GREEK(delta, D)
+GREEK(epsilon, E)
+GREEK(zeta, Z)
+GREEK(eta, H)
+GREEK(theta, J)
+GREEK(iota, I)
+GREEK(kappa, K)
+GREEK(lambda, L)
+GREEK(mu, M)
+GREEK(nu, N)
+GREEK(xi, X)
+GREEK(omikron, O)
+GREEK(pi, P)
+GREEK(rho, R)
+GREEK(sigma, S)
+GREEK(tau, T)
+GREEK(upsilon, U)
+GREEK(phi, F)
+GREEK(chi, Q)
+GREEK(psi, Y)
+GREEK(omega, W)
+
+ZMK_LEADER_SEQUENCE(el_alpha,    &el_alpha,       E A)  // α
+ZMK_LEADER_SEQUENCE(el_beta,     &el_beta,        E B)  // β
+ZMK_LEADER_SEQUENCE(el_gamma,    &el_gamma,       E G)  // γ
+ZMK_LEADER_SEQUENCE(el_delta,    &el_delta,       E D)  // δ
+ZMK_LEADER_SEQUENCE(el_epsilon,  &el_epsilon,     E E)  // ε
+ZMK_LEADER_SEQUENCE(el_zeta,     &el_zeta,        E Z)  // ζ
+ZMK_LEADER_SEQUENCE(el_eta,      &el_eta,         E H)  // η
+ZMK_LEADER_SEQUENCE(el_theta,    &el_theta,       E V)  // θ
+ZMK_LEADER_SEQUENCE(el_iota,     &el_iota,        E I)  // ι
+ZMK_LEADER_SEQUENCE(el_kappa,    &el_kappa,       E K)  // κ
+ZMK_LEADER_SEQUENCE(el_lambda,   &el_lambda,      E L)  // λ
+ZMK_LEADER_SEQUENCE(el_mu,       &el_mu,          E M)  // μ
+ZMK_LEADER_SEQUENCE(el_nu,       &el_nu,          E N)  // ν
+ZMK_LEADER_SEQUENCE(el_xi,       &el_xi,          E X)  // ξ
+ZMK_LEADER_SEQUENCE(el_omikron,  &el_omikron,     E O)  // ο
+ZMK_LEADER_SEQUENCE(el_pi,       &el_pi,          E P)  // π
+ZMK_LEADER_SEQUENCE(el_rho,      &el_rho,         E R)  // ρ
+ZMK_LEADER_SEQUENCE(el_sigma,    &el_sigma,       E S)  // σ
+ZMK_LEADER_SEQUENCE(el_tau,      &el_tau,         E T)  // τ
+ZMK_LEADER_SEQUENCE(el_upsilon,  &el_upsilon,     E U)  // υ
+ZMK_LEADER_SEQUENCE(el_phi,      &el_phi,         E F)  // φ
+ZMK_LEADER_SEQUENCE(el_chi,      &el_chi,         E C)  // χ
+ZMK_LEADER_SEQUENCE(el_psi,      &el_psi,         E Y)  // ψ
+ZMK_LEADER_SEQUENCE(el_omega,    &el_omega,       E W)  // ω
 
 // BLE and USB
 #ifdef CONFIG_WIRELESS
@@ -58,5 +103,6 @@ ZMK_LEADER_SEQUENCE(ble,        &out OUT_BLE,   B L E)  // BLE
 ZMK_LEADER_SEQUENCE(mode_def,    TO_DEF,     C)  // Base
 ZMK_LEADER_SEQUENCE(mode_qwerty, TO_QWERTY,  Q)  // Qwerty
 ZMK_LEADER_SEQUENCE(mode_game,   TO_GAME,    G)  // Game
+ZMK_LEADER_SEQUENCE(mouse,      &smart_mouse, M)  // Mouse
 ZMK_LEADER_SEQUENCE(num_word,    &num_word NUM_WORD, N)  // Numbers
 

@@ -107,16 +107,16 @@ body.dark .key:is(.hs5, .hs6, .lh5, .lh6) :is(.hold, .shifted) { color: var(--ca
 .seam.does { color: var(--tab); }
 #board.seams .key .hold { align-self: start; transform: translateY(-14%); }
 #board.seams .key .shifted { align-self: end; transform: translateY(14%); }
-.seam.lit { z-index: 5; color: var(--canvas); background: var(--focus); border-color: var(--focus); transition: none;
+#board .seam.lit { z-index: 5; color: var(--canvas); background: var(--focus); border-color: var(--focus); transition: none;
   box-shadow: 0 0 6px rgba(var(--glow), 0.8), 0 0 20px rgba(var(--glow), 0.5); }
-/* The rest, by a map of their row, under the outer columns. */
-.wide { position: absolute; left: 2px; bottom: 4px; pointer-events: none; display: grid; gap: calc(5 * var(--u));
-  font-size: calc(10.5 * var(--u)); line-height: 1.2; }
-.wide .combo-row { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+/* The rest, by a map of the half they are on, in the room between the halves. */
+.wide { position: absolute; left: 50%; top: calc(6 * var(--u)); transform: translateX(-50%); pointer-events: none;
+  display: grid; gap: calc(7 * var(--u)); font-size: calc(10.5 * var(--u)); line-height: 1.2; white-space: nowrap; }
+.wide .combo-row { display: flex; align-items: center; gap: calc(9 * var(--u)); }
 .wide b { color: #dca06c; font-weight: 600; }
 .wide .lit b { color: var(--focus); text-shadow: 0 0 8px rgba(var(--glow), 0.7); }
-.dots { display: flex; gap: calc(1.8 * var(--u)); }
-.dots i { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); border-radius: 1px; background: #452b1c; }
+.dots { display: grid; grid-template-columns: repeat(5, auto); gap: calc(1.5 * var(--u)); }
+.dots i { width: calc(3.8 * var(--u)); height: calc(3.8 * var(--u)); border-radius: 1px; background: #452b1c; }
 .dots i.on { background: var(--accent); box-shadow: 0 0 5px rgba(var(--glow), 0.6); }
 
 /* The leader's choices, and what Shift changes: the keys with something to say, the rest put aside. */
@@ -124,7 +124,7 @@ body.dark .key:is(.hs5, .hs6, .lh5, .lh6) :is(.hold, .shifted) { color: var(--ca
 #board.leader .combo-pill, #board.leader .combo-links { display: none; }      /* its own chord's, over the choices */
 body.dark #board.guide .key:not(.pressed) { --key-fg: var(--legend); }
 body.dark #board.guide .key:not(.pressed) :is(.hold, .shifted) { color: var(--muted); }
-#board.shift .seam { color: var(--focus); border-color: #a5602f; box-shadow: 0 0 10px -1px rgba(var(--glow), 0.45); }
+#board.shift .seam:not(.lit) { color: var(--focus); border-color: #a5602f; box-shadow: 0 0 10px -1px rgba(var(--glow), 0.45); }
 body.dark #board.guide .key.off:not(.pressed) { background: transparent; border-color: var(--border-off); box-shadow: none; }
 #board.guide .key.off:not(.pressed):not(.activator):not(.mod) > div { opacity: 0.18; }
 #board.shift .key.off:not(.pressed):not(.activator):not(.mod) > div { opacity: 0.4; }      /* a capital may still be wanted */

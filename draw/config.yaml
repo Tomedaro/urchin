@@ -28,18 +28,28 @@ parse_config:
 
     "&swapper": NWin
     "&kp LS(TAB)": PWin
+    "&kp LC(Z)": Undo
+    "&kp LC(LS(Z))": Redo
+    "&kp LG(V)": Clipboard
+    "&kp RA(LBKT)": { "t": "«", "s": "‹" }
+    "&kp RA(RBKT)": { "t": "»", "s": "›" }
+    "&kp RA(MINUS)": { "t": "–", "s": "—" }
+    "&kp RA(LS(FSLH))": …
+
+    "&comma_morph": { "t": ",", "s": ";" }
+    "&dot_morph": { "t": ".", "s": ":" }
     "&dot_spc": Sentence
     "&num_dance": { "t": "Smart"}
     "&magic_shift": { "t": Magic, "h": "Shift" }
-    "&smart_mouse": Smart Mouse
 
     "&hml LS(LALT)TAB": Tab
     "&hm_combo_ldr": Leader
-    "&hm_combo_ldrsh": Shift+Leader
-    "&hm_combo_lpar": { "t": "< (" }
-    "&hm_combo_rpar": { "t": "> )"}
-    "&kp LBKT": { "t": "{ ["}
-    "&kp RBKT": { "t": "} ]"}
+    "&hm_combo_bspcl": { "t": Bspc, "h": Sft+Alt, "s": Del }
+    "&hml LS(LC(LALT)) LC(BSPC)": { "t": Del word, "h": Sft+Ctl+Alt }
+    "&hm_combo_lpar": { "t": "(", "s": "<" }
+    "&hm_combo_rpar": { "t": ")", "s": ">" }
+    "&kp LBKT": { "t": "[", "s": "{" }
+    "&kp RBKT": { "t": "]", "s": "}" }
 
     "&mmv MOVE_UP": Mouse ↑
     "&mmv MOVE_DOWN": Mouse ↓
@@ -61,12 +71,8 @@ parse_config:
 
   zmk_combos:
     combo_cut: { align: bottom, o: 0.15 }
-    combo_ldrsh: { align: top, o: 1.35 }
-
-    combo_lt: { hidden: true }
-    combo_gt: { hidden: true }
-    combo_lbrc: { hidden: true }
-    combo_rbrc: { hidden: true }
+    combo_delwd: { align: top, o: 1.35 }
+    combo_clips: { align: bottom, o: 0.6 }
 
   zmk_keycode_map:
     # custom mappings

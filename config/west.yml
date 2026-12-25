@@ -58,9 +58,6 @@ manifest:
     - name: zmk-tri-state
       path: modules/zmk/tri-state
       revision: 2007896c6d5bfb519e8babccf8633841c5647d8b # main (4/19/2026)
-    - name: zmk-unicode
-      path: modules/zmk/unicode
-      revision: 1a6dbc797a46c4a61c3c71a7a9d013a5d5aee49e # main (4/19/2026)
     - name: urchin-zmk-module
       remote: duckyb
       revision: a3ab64fa7779f82675695f3d7d17f705f840da25

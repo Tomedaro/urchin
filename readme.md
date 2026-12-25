@@ -14,7 +14,7 @@ tested on the keyboard before relying on it.
 |---|---|
 | Base / Qwerty | Colemak-style or QWERTY typing with home-row mods. |
 | French and accent layers | Optional Colemak overlay for EurKEY accents and glyphs. |
-| Mouse | Mouse movement, scrolling and buttons. |
+| Mouse | Mouse movement, scrolling and buttons; Leader, then `M`. |
 | NumWord | Automatic number entry; Leader, then `N`. |
 | Fn / FnRight | Equivalent Extend maps reached by holding either inner thumb. |
 | Num | Hold `Z` for mirrored number pads and operators. |
@@ -23,9 +23,16 @@ tested on the keyboard before relying on it.
 | Game / GameNum / GameFn / GameAux | Left-hand gaming, numbers, latched function keys and mode switching. |
 
 On typing layers, the left outer thumb is Space/Ctrl, the left inner thumb
-Tab/Extend, the right inner thumb Backspace/Extend, and the right outer thumb
+Tab/Extend, the right inner thumb Enter/Extend, and the right outer thumb
 Magic Shift/Shift. Shift+Space invokes sentence punctuation. Hold-tap timing
 and same-hand rolls need physical testing.
+
+Combos put actions on the left hand, so that they work with the right one on a
+mouse, and punctuation on the right. Shift gives a symbol's sibling: `-` and
+`_`, `–` and `—`, `(` and `<`, Backspace and Delete. With Ctrl, Alt or Super
+held, the comma and dot keys send themselves, so shortcuts such as
+Ctrl+Shift+`.` arrive whole. The guillemets, dashes, ellipsis and Leader's
+German and Greek letters need EurKEY (`eu`) on the host.
 
 Hold both inner thumbs for Sys; release either to leave. Num gives the right
 inner thumb a decimal binding, so leave Num or Mouse before entering Sys.

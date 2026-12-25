@@ -20,7 +20,7 @@ stats: { theme: false }
 # leader's sequences come from config/leader.dtsi, through `just hud`.
 guide:
   leader:
-    combos: [Leader, Shift+Leader]
+    combos: [Leader]
     # When the firmware takes S+T for the leader: COMBO_TERM_FAST, COMBO_IDLE_FAST, and the
     # tapping term of the home-row mods.
     term_ms: 18
@@ -29,13 +29,7 @@ guide:
     groups: { E: Greek }
   # Shorter legends for combos.
   combos:
-    Smart Mouse: Mouse
     PDesk: Desk ←
     NDesk: Desk →
-    Shift+Leader: ⇧ Leader
-    "< (": "("
-    "> )": ")"
-    "{ [": "["
-    "} ]": "]"
   # What Shift gives, where neither the drawing's shifted legend nor a US layout says it.
-  shift: { "(": "<", ")": ">", Spc: ". ⇧", Magic: Caps }
+  shift: { Spc: ". ⇧", Magic: Caps }
