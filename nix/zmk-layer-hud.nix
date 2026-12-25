@@ -55,6 +55,8 @@ stdenvNoCC.mkDerivation rec {
     # Drag the HUD to another monitor, or `zmk-layer-hud screen`; upstream always
     # takes the external one.
     ./zmk-layer-hud-screen.patch
+    # The stats beside the keys grow with a HUD resized larger; upstream's stay 188px.
+    ./zmk-layer-hud-side.patch
   ];
 
   # `start` appends keybinds to ~/.config/hypr/hyprland.lua, which Home Manager

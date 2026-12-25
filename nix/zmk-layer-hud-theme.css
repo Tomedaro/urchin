@@ -1,22 +1,26 @@
 
-/* Amber Cathode, appended to hud/hud.css: the palette of the desktop bar, from
-   modules/themes/amber-cathode.nix in the NixOS configuration, on the tabbed panes and phosphor
-   glow of the TermSpot theme Spotify wears there. Legends are a warm honey; full amber and its
-   glow mark what is on: the layer, the key holding it, a key going down.
+/* A warm amber theme, appended to hud/hud.css: the tabbed panes and phosphor glow of the TermSpot
+   theme Spotify wears, in browns. The darks keep to hue 20 to 28: the near-black yellows of the
+   desktop's Amber Cathode read as olive over an area this large. Legends are soft; full amber and
+   its glow mark what is on: the layer, the key holding it, a key going down.
    It restyles the dark keys, so draw/hud.yaml sets `dark: 1` and leaves out the box that
    switches to light ones. */
 :root {
-  --canvas: #0c0a04; --surface: #110e06; --hover: #1b1608; --selected: #221a08;
-  --text: #e07828; --muted: #b98a48; --accent: #ffb000; --focus: #ffc844;
-  --border: #332609; --control: #9d7527; --success: #a8b84a; --error: #ff6622;
-  --honey: #f3c67a; --tab: #e69500;
-  --glow: 255, 176, 0;                       /* --accent, for rgba() */
-  --name: clamp(16px, 1.6vw, 24px);          /* the layer's name, larger on a HUD resized larger */
-  --lip: calc(var(--name) * 0.72);           /* how far its tab stands above its pane: half of it */
+  --canvas: #1a100b; --panel-rgb: 26, 16, 11;
+  --cap: #2b1b12; --cap-lit: #352117; --cap-off: #20140e;      /* on the base, on another layer, unused */
+  --border: #4f3120; --border-lit: #6e442c; --border-off: #352116; --control: #b8703c;
+  --legend: #f9cd9c; --muted: #c78e60; --dim: #85593c;
+  --accent: #ff9636; --focus: #ffb877; --tab: #f0842a; --error: #f2523a;
+  --glow: 255, 135, 45; --glow-error: 242, 82, 58;             /* the accent's light, for rgba() */
+  /* Everything beside the keys is sized in this: a pixel, larger on a HUD resized larger
+     (--grow, from hud.js growth). */
+  --u: calc(1px * var(--grow, 1));
+  --name: calc(16 * var(--u));               /* the layer's name */
+  --lip: calc(11.5 * var(--u));              /* how far its tab stands above its pane: half of it */
 
-  --panel: rgba(12, 10, 4, var(--panel-alpha)); --panel-border: transparent;
+  --panel: rgba(var(--panel-rgb), var(--panel-alpha)); --panel-border: transparent;
   --pressed: var(--accent); --combo: var(--focus);
-  --chip: var(--border); --chip-fg: var(--honey); --chip-vim: var(--focus); --chip-insert: var(--success);
+  --chip: var(--border); --chip-fg: var(--legend); --chip-vim: var(--focus); --chip-insert: var(--legend);
   --chip-raw: var(--error); --chip-off: var(--muted); --chip-layer: var(--accent);
   --font: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
 }
@@ -26,54 +30,49 @@
 /* Panes. The page is as large as the panel and clips there, so a pane starts below the top, where
    its tab stands out of it, and its own light falls inwards. */
 #hud, #stats { position: relative; isolation: isolate; background: transparent; border-color: transparent; }
-#hud { padding-top: calc(var(--lip) + 22px); }
-#stats { padding-top: calc(var(--lip) + 18px); }
-#hud::before, #stats::before, #hud::after, #stats::after {
-  content: ""; position: absolute; top: var(--lip); right: 0; bottom: 0; left: 0; pointer-events: none; }
+#hud { padding-top: calc(var(--lip) + 22 * var(--u)); }
+#stats { width: calc(188 * var(--u)); gap: calc(4 * var(--u));
+  padding: calc(var(--lip) + 18 * var(--u)) calc(10 * var(--u)) calc(14 * var(--u)); }
 #hud::before, #stats::before {
+  content: ""; position: absolute; top: var(--lip); right: 0; bottom: 0; left: 0; pointer-events: none;
   z-index: -1; background: var(--panel);
   box-shadow: inset 0 1px 0 0 var(--tab), inset 0 0 0 1px var(--border), inset 0 14px 18px -16px rgba(var(--glow), 0.55); }
-/* Scanlines, every third pixel: whole device pixels at a scale of 1 and of 4/3. */
-#hud::after, #stats::after {
-  z-index: 9;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.09) 0, rgba(0, 0, 0, 0.09) 1px, transparent 1px, transparent 3px),
-    radial-gradient(ellipse at center, transparent 72%, rgba(0, 0, 0, 0.16) 100%); }
 
 /* Tabs. The banner's row is laid over the board's empty top corners, its name on the pane's edge. */
-#layer, #layer[class] { position: absolute; top: calc(var(--lip) + 7px); left: 11px; right: 11px; z-index: 10; min-height: 0; padding: 0; border: 0; }
+#layer, #layer[class] { position: absolute; top: 0; align-items: flex-start; left: 11px; right: 11px; z-index: 10; min-height: 0; padding: 0; border: 0; }
 #layer #layerName, #layer[class] #layerName {
-  position: absolute; top: calc(-7px - var(--lip)); left: 0; padding: 0 0.6em; white-space: nowrap;
+  padding: 0 0.6em; white-space: nowrap;
   color: var(--canvas); background: var(--tab); box-shadow: 0 0 8px rgba(var(--glow), 0.55);
   font-size: var(--name); font-weight: 700; line-height: calc(var(--lip) * 2); letter-spacing: 0.04em; text-transform: lowercase;
   transition: background 120ms ease, box-shadow 260ms ease-out; }
 #layer #layerName:empty { display: none; }
 #layer.momentary #layerName { background: var(--accent); box-shadow: 0 0 5px rgba(var(--glow), 0.8), 0 0 18px rgba(var(--glow), 0.55); }
-#layer.raw #layerName { background: var(--error); box-shadow: 0 0 10px rgba(255, 102, 34, 0.6); }
+#layer.raw #layerName { background: var(--error); box-shadow: 0 0 10px rgba(var(--glow-error), 0.6); }
 #layerName::before { content: "~/"; opacity: 0.6; }
-#layerSub { align-self: flex-start; margin-top: calc(var(--lip) - 9px); }      /* clear of the tab above it */
-#statsHead { position: absolute; top: calc(var(--lip) - 9px); left: 10px; z-index: 10; min-height: 0; margin: 0; padding: 0; border: 0; overflow: visible; font-size: 0; line-height: 0; }
+#layerSub { padding: 0; margin-top: calc(var(--lip) + 3 * var(--u)); font-size: calc(12 * var(--u)); line-height: 1.2; }      /* on the pane, beside the tab */
+#statsHead { position: absolute; top: calc(var(--lip) - 9.5 * var(--u)); left: 0; z-index: 10; min-height: 0; margin: 0; padding: 0; border: 0; overflow: visible; font-size: 0; line-height: 0; }
 #statsHead::before {
-  content: "~/stats"; padding: 0 8px; color: var(--canvas); background: var(--tab); box-shadow: 0 0 6px rgba(230, 149, 0, 0.55);
-  font-size: 12px; font-weight: 600; line-height: 19px; letter-spacing: 0.04em; text-transform: none; transition: background 120ms ease; }
+  content: "~/stats"; padding: 0 0.65em; color: var(--canvas); background: var(--tab); box-shadow: 0 0 6px rgba(var(--glow), 0.5);
+  font-size: calc(12 * var(--u)); font-weight: 600; line-height: calc(19 * var(--u)); letter-spacing: 0.04em; text-transform: none; transition: background 120ms ease; }
 #statsHead[href]:hover::before { background: var(--focus); }
 
 /* Keys. Light comes at once and goes slowly, as on a phosphor. */
 body.dark {
-  --key-bg: #161107; --key-fg: var(--honey); --key-dim: #7a5a24; --key-border: var(--border);
-  --held: #2b1f07; --heat-live: #2e1d08;
+  --key-bg: var(--cap); --key-fg: var(--legend); --key-dim: var(--dim); --key-border: var(--border);
+  --held: color-mix(in oklab, var(--accent) 14%, var(--cap)); --heat-live: var(--held);
 }
 .key { transition: background 260ms ease-out, transform 90ms ease, box-shadow 420ms ease-out; }
 .key.pressed { transition-duration: 30ms; }
 body.dark .key .hold, body.dark .key .shifted { color: var(--muted); }
-body.dark .key.trans, body.dark .key.blank, body.dark .key.ghost { background: var(--surface); border-color: #241b07; }
+body.dark .key.trans, body.dark .key.blank, body.dark .key.ghost { background: var(--cap-off); border-color: var(--border-off); }
 body.dark .key.trans .hold, body.dark .key.trans .shifted { color: var(--key-dim); }
 body.dark #board.momentary .key, body.dark #board.vim .key, body.dark #board.vim-insert .key,
-body.dark #board.vim-cmdline .key { background: #1a1408; border-color: #4a380e; }
-body.dark #board.momentary .key.trans, body.dark #board.momentary .key.blank { background: var(--surface); border-color: #241b07; }
+body.dark #board.vim-cmdline .key { background: var(--cap-lit); border-color: var(--border-lit); }
+body.dark #board.momentary .key.trans, body.dark #board.momentary .key.blank { background: var(--cap-off); border-color: var(--border-off); }
 body.dark #board .key.activator {
   background: var(--held); border-color: var(--tab); --key-fg: var(--accent); --ring: transparent;
   box-shadow: 0 0 10px -1px rgba(var(--glow), 0.55); }
-.key.mod { --ring: var(--success); }
+.key.mod { --ring: var(--focus); }
 
 /* A pressed key lights up whole, with dark legends, over whatever heat it has. */
 body.dark #board .key.pressed::before { opacity: 0; }
@@ -82,51 +81,70 @@ body.dark #board .key.pressed, body.dark #board .key.pressed.combo {
   box-shadow: 0 0 6px rgba(var(--glow), 0.75), 0 0 20px rgba(var(--glow), 0.4);
 }
 body.dark #board .key.pressed .tap, body.dark #board .key.pressed .hold, body.dark #board .key.pressed .shifted { color: var(--canvas); }
-body.dark #board .key.combo-key { box-shadow: 0 0 0 2px var(--error), 0 0 14px rgba(255, 102, 34, 0.55); }
+body.dark #board .key.combo-key { box-shadow: 0 0 0 2px var(--error), 0 0 14px rgba(var(--glow-error), 0.55); }
 
-/* Heat: embers, always short of a pressed key's amber. */
-body.dark .key.hs1::before, body.dark .key.lh1::before { background: #2e1d08; }
-body.dark .key.hs2::before, body.dark .key.lh2::before { background: #472b08; }
-body.dark .key.hs3::before, body.dark .key.lh3::before { background: #623c07; }
-body.dark .key.hs4::before, body.dark .key.lh4::before { background: #7f4f07; }
-body.dark .key.hs5::before, body.dark .key.lh5::before { background: #a86a08; }
-body.dark .key.hs6::before, body.dark .key.lh6::before { background: #c98208; }
-body.dark .key:is(.hs1, .hs2, .hs3, .hs4, .lh1, .lh2, .lh3, .lh4) { --key-fg: #ffd68c; }
+/* Heat: embers, from the key's own brown towards the amber, always short of a pressed key's. */
+body.dark .key.hs1::before, body.dark .key.lh1::before { background: color-mix(in oklab, var(--accent) 9%, var(--cap)); }
+body.dark .key.hs2::before, body.dark .key.lh2::before { background: color-mix(in oklab, var(--accent) 19%, var(--cap)); }
+body.dark .key.hs3::before, body.dark .key.lh3::before { background: color-mix(in oklab, var(--accent) 31%, var(--cap)); }
+body.dark .key.hs4::before, body.dark .key.lh4::before { background: color-mix(in oklab, var(--accent) 44%, var(--cap)); }
+body.dark .key.hs5::before, body.dark .key.lh5::before { background: color-mix(in oklab, var(--accent) 60%, var(--cap)); }
+body.dark .key.hs6::before, body.dark .key.lh6::before { background: color-mix(in oklab, var(--accent) 74%, var(--cap)); }
+body.dark .key:is(.hs1, .hs2, .hs3, .hs4, .lh1, .lh2, .lh3, .lh4) { --key-fg: var(--legend); }
 body.dark .key:is(.hs5, .hs6, .lh5, .lh6) { --key-fg: var(--canvas); }
-body.dark .key:is(.hs1, .hs2, .hs3, .hs4, .lh1, .lh2, .lh3, .lh4) :is(.hold, .shifted) { color: var(--honey); }
+body.dark .key:is(.hs1, .hs2, .hs3, .hs4, .lh1, .lh2, .lh3, .lh4) :is(.hold, .shifted) { color: var(--legend); }
 body.dark .key:is(.hs5, .hs6, .lh5, .lh6) :is(.hold, .shifted) { color: var(--canvas); }
 
 #layerSub, #status, #title { color: var(--muted); }
+#status { font-size: calc(12 * var(--u)); }
+#title { font-size: calc(13 * var(--u)); }
 #feed, body.secure #layerSub, body.unwatched #layerSub { color: var(--error); }
 .chip.vim, .chip.insert, .chip.cmdline, .chip.raw, .chip.layer, .chip.off { color: var(--canvas); }
 
 body.dark .combo-pill {
   background: var(--canvas); border-color: var(--error); color: var(--accent);
-  box-shadow: 0 0 14px rgba(255, 102, 34, 0.45); }
+  box-shadow: 0 0 14px rgba(var(--glow-error), 0.45); }
 body.dark .combo-pill .combo-tap { text-shadow: 0 0 8px rgba(var(--glow), 0.5); }
 body.dark .combo-pill .combo-label, body.dark .combo-pill .combo-sub { color: var(--muted); }
+.combo-pill { min-width: calc(44 * var(--u)); padding: calc(4 * var(--u)) calc(8 * var(--u)); }
+.combo-pill .combo-label { font-size: calc(8 * var(--u)); }
+.combo-pill .combo-tap { font-size: calc(22 * var(--u)); }
+.combo-pill .combo-sub { font-size: calc(9 * var(--u)); }
 .combo-links line { stroke: var(--error); }
 
-#stats .stat { background: transparent; border-color: var(--border); color: var(--muted); }
-#stats .row b { color: var(--honey); }
+/* Stats: quiet labels, values to read at a glance. */
+#stats .stat { background: transparent; border-color: var(--border); color: var(--muted);
+  padding: calc(3 * var(--u)) calc(8 * var(--u)); font-size: calc(11.5 * var(--u)); line-height: calc(20 * var(--u)); }
+#stats .row, #stats .stat.pair, #stats .stat.opacity { column-gap: calc(8 * var(--u)); }
+#stats .stat:is(.half, .pair, .named) .row { gap: 0; }
+#stats .stat:is(.half, .pair, .named) .row span { font-size: calc(10.5 * var(--u)); line-height: calc(14 * var(--u)); }
+#stats .stat:is(.half, .pair, .named) .row b { font-size: calc(14 * var(--u)); line-height: calc(18 * var(--u)); }
+#stats .stat.named .row b { font-size: calc(13 * var(--u)); }
+#stats .row b { color: var(--legend); }
 #stats .stat.layer .row span, #stats .stat.mode .row b { color: var(--accent); text-shadow: 0 0 6px rgba(var(--glow), 0.5); }
-#stats .stat.mode:hover { background: var(--selected); border-color: var(--control); }
+#stats .stat.mode:hover { background: var(--cap-lit); border-color: var(--control); }
 #stats .stat.mode { grid-column: 1 / -1; }      /* the theme box beside it is left out */
-#stats .layer-pick { -webkit-appearance: none; appearance: none; color: var(--accent); background: var(--hover); border-color: var(--border); }
+#stats .layer-pick { -webkit-appearance: none; appearance: none; color: var(--accent); background: var(--cap); border-color: var(--border);
+  height: calc(21 * var(--u)); margin: calc(3 * var(--u)) 0; padding: 0 calc(6 * var(--u)); font: 700 calc(11 * var(--u))/1.4 var(--font); }
 #stats .layer-pick:hover { border-color: var(--control); }
+#stats .stat.opacity .slider { height: calc(14 * var(--u)); }
 #stats .stat.opacity .slider::-webkit-slider-runnable-track {
+  height: calc(4 * var(--u));
   background: linear-gradient(to right, var(--accent) var(--fill, 86%), var(--border) var(--fill, 86%));
   box-shadow: 0 0 6px rgba(var(--glow), 0.35); }
 #stats .stat.opacity .slider::-webkit-slider-thumb, #stats .stat.opacity .slider:hover::-webkit-slider-thumb {
+  width: calc(12 * var(--u)); height: calc(12 * var(--u)); margin-top: calc(-4 * var(--u));
   background: var(--focus); border-color: var(--control); }
 
-#side, #fit, #hide, #close { background: transparent; border-color: var(--border); color: var(--muted); }
-#side:hover, #fit:hover, #hide:hover { background: var(--selected); color: var(--focus); }
+#side, #fit, #hide, #close { margin-top: calc(var(--lip) + 6px); width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: transparent; border-color: var(--border); color: var(--muted); }
+#side svg, #fit svg, #hide svg { width: calc(10 * var(--u)); height: calc(10 * var(--u)); }
+#close { font-size: calc(13 * var(--u)); }
+#side:hover, #fit:hover, #hide:hover { background: var(--cap-lit); color: var(--focus); }
 #close:hover { background: var(--error); color: var(--canvas); }
 #fit[aria-pressed="true"] { color: var(--accent); border-color: var(--control); }
-#grip { z-index: 10; color: var(--control); }
+#grip { z-index: 10; width: calc(16 * var(--u)); height: calc(16 * var(--u)); color: var(--control); }
 #grip:hover { color: var(--focus); }
 
-#keys .chip { color: var(--honey); border-color: var(--border); box-shadow: inset 0 1px 0 0 var(--tab), 0 0 6px rgba(var(--glow), 0.2); }
+#keys .chip { color: var(--legend); border-color: var(--border); box-shadow: inset 0 1px 0 0 var(--tab), 0 0 6px rgba(var(--glow), 0.2); }
 #keys .chip.special { color: var(--muted); }
 #keys .chip.chord { color: var(--accent); text-shadow: 0 0 6px rgba(var(--glow), 0.5); }

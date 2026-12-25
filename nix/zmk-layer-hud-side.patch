@@ -1,0 +1,114 @@
+diff --git a/hud/hud.css b/hud/hud.css
+index 4003fb4..fbb6503 100644
+--- a/hud/hud.css
++++ b/hud/hud.css
+@@ -122,7 +122,7 @@ body.demo .key::before, body.demo #stats { display: none; }
+ /* The stats block right of the panel (hud.js "the stats bar"), a panel of its own: one box per
+    stat, every one the block's width, each row a label and its value. Which boxes it has is the
+    config's `stats:`; one it leaves out is .off, and the whole block goes with the panel's chevron
+-   (body.side-hidden). Its width and gap are added to the panel's (hud.js STATS_COLUMN, which has to
++   (body.side-hidden). Its width and gap are added to the panel's (hud.js STATS_WIDTH, which has to
+    agree with the numbers here), so the keys keep the size hud.width gives them. */
+ /* As tall as the panel beside it (stretch), with a heading on the banner's box, so its rule and its
+    first box line up with the banner's rule and the board. The heading is the HUD's name, a link to
+diff --git a/hud/hud.js b/hud/hud.js
+index 3038097..b1f3a89 100644
+--- a/hud/hud.js
++++ b/hud/hud.js
+@@ -131,6 +131,9 @@
+     const board = $("board");
+     board.innerHTML = "";
+     state.keyEls = [];
++    // By the page as it is, not as asked for: a small screen has less room (Panel.resize). Before
++    // the board is measured, which has what the stats block leaves it.
++    document.documentElement.style.setProperty("--grow", String(growth(panelWithin(window.innerWidth || 0))));
+     const width = board.clientWidth || 570;
+     const scale = width / lay.width;
+     state.scale = scale;
+@@ -478,11 +481,27 @@
+     if (state.sizing != null) return state.sizing;      // the grip, while it is dragged
+     return manual() ? state.prefs.width : ownWidth();
+   }
+-  // The stats block's share of the page's width, when it is out beside the panel.
+-  const sideWidth = () => (bar.host && !bar.host.classList.contains("off") && sideShown() ? STATS_COLUMN : 0);
++  // How much larger than on a board of the keyboard's own size everything beside the keys is drawn
++  // (hud.css --grow) on one `width` wide: half as much larger as the keys are, so that the stats
++  // stay readable from where the keys are and still come second to them.
++  const GROW_MAX = 1.75;
++  function growth(width) {
++    const own = Math.round(state.data.layout.width) + 30;
++    return Math.max(1, Math.min(GROW_MAX, 1 + (width / own - 1) / 2));
++  }
++  const sideOut = () => !!bar.host && !bar.host.classList.contains("off") && sideShown();
++  // The stats block's share of the page's width, when it is out beside a panel `width` wide.
++  const sideWidth = width => (sideOut() ? Math.round(STATS_WIDTH * growth(width)) + STATS_GAP : 0);
++  // The other way round: the panel's width on a page `all` wide. The block grows by far less than
++  // the panel does, so taking its width off again closes in on the answer.
++  function panelWithin(all) {
++    let width = all;
++    for (let i = 0; i < 8; i++) width = all - sideWidth(width);
++    return width;
++  }
+ 
+   function postSize() {
+-    const width = state.data ? panelWidth() + sideWidth() : null;
++    const width = state.data ? panelWidth() + sideWidth(panelWidth()) : null;
+     const height = Math.ceil(document.body.scrollHeight);
+     // The macOS panel reads it on its bridge. The Linux panel has a handler for nothing else
+     // (host/linux/panel.py), named apart so that the page never takes it for the bridge a
+@@ -1006,7 +1025,7 @@
+   // row a label and its value. The column is added to the panel's width rather than taken out of
+   // the board's (postSize), so the keys stay the size hud.width gives them. Each value is written
+   // only when its text changes.
+-  const STATS_COLUMN = 188 + 8;    // hud.css: #stats width (a session name and its label fit) + its margin-left
++  const STATS_WIDTH = 188, STATS_GAP = 8;    // hud.css: #stats width (a session name and its label fit) before it grows, and its margin-left
+   // Each stat's rows, by label, in the column's order (STAT_DEFAULTS); null is the layer tile's,
+   // which says the layer's name instead.
+   const STAT_ROWS = { wpm: ["wpm"], session: ["avg wpm", "top wpm"], accuracy: ["accurate"], keys: ["keys", "combos"],
+@@ -1550,7 +1569,7 @@
+     const move = ev => {
+       const all = was + (at(ev) - from);
+       if (!Number.isFinite(all)) return;
+-      state.sizing = Math.max(WIDTH_MIN, Math.min(WIDTH_MAX, Math.round(all - sideWidth())));
++      state.sizing = Math.max(WIDTH_MIN, Math.min(WIDTH_MAX, Math.round(panelWithin(all))));
+       if (due) return;
+       due = true;
+       requestAnimationFrame(() => { due = false; if (state.sizing != null) postSize(); });
+diff --git a/hud/tests/stats_test.js b/hud/tests/stats_test.js
+index eb445c2..56f7124 100644
+--- a/hud/tests/stats_test.js
++++ b/hud/tests/stats_test.js
+@@ -819,9 +819,10 @@ function main() {
+     check("let go, the panel is never the keyboard's own size for a moment on the way",
+           letGo.length > 0 && letGo.every(w => w === own + COLUMN + 150), JSON.stringify(letGo));
+     check("and the last size said is no longer the grip's: the panel knows it was let go", !("grip" in asked(a)), JSON.stringify(asked(a)));
+-    check("let go, that is the size it keeps", a.width() === own + COLUMN + 150 && a.p.hud.state.prefs.width === own + 150 &&
++    check("let go, that is the size it keeps", a.width() === own + COLUMN + 150 && a.p.hud.state.prefs.width > own && a.p.hud.state.prefs.width < own + 150 &&
+           a.p.hud.state.prefs.fit === "manual", `${a.width()} ${JSON.stringify(a.p.hud.state.prefs)}`);
+-    check("and the host is told, to remember it", a.prefs().includes("width=" + (own + 150)) && a.prefs().includes("fit=manual"),
++    const kept = a.p.hud.state.prefs.width;    // the stats block grew by the rest
++    check("and the host is told, to remember it", a.prefs().includes("width=" + kept) && a.prefs().includes("fit=manual"),
+           JSON.stringify(a.prefs()));
+     before = sizes();
+     a.p.dispatch("mousemove", { screenX: 1500, clientX: 1440 });
+@@ -834,9 +835,9 @@ function main() {
+     a.fit.click();
+     check("and another, the size the grip left", a.width() === own + COLUMN + 150, a.width());
+     a.p.hud.setPref("side", "hidden");
+-    check("which is the panel's, not the stats block's", a.width() === own + 150, a.width());
++    check("which is the panel's, not the stats block's", a.width() === kept, a.width());
+     a.p.hud.setPref("width", 120); a.p.hud.setPref("width", 812.5); a.p.hud.setPref("fit", "wide");
+-    check("a width no panel has, or a fit that is not one, is ignored", a.width() === own + 150 && a.p.hud.state.prefs.fit === "manual",
++    check("a width no panel has, or a fit that is not one, is ignored", a.width() === kept && a.p.hud.state.prefs.fit === "manual",
+           JSON.stringify(a.p.hud.state.prefs));
+ 
+     // The Linux panel: the grip is bottom right there too. A layer surface is told only where the
+@@ -858,7 +859,7 @@ function main() {
+     l.p.dispatch("mousemove", { clientX: corner + 100, screenX: 0 });
+     l.p.dispatch("mouseup", {});
+     check("let go, the last size said is not the grip's", !("grip" in asked(l)), JSON.stringify(asked(l)));
+-    check("let go, it keeps that", l.p.hud.state.prefs.width === own + 100 && l.p.hud.state.prefs.fit === "manual",
++    check("let go, it keeps that", asked(l).width === own + COLUMN + 100 && l.p.hud.state.prefs.width > own && l.p.hud.state.prefs.fit === "manual",
+           JSON.stringify(l.p.hud.state.prefs));
+ 
+     // No panel: a browser draws the board as wide as its window, and there is nothing to size.
