@@ -56,13 +56,14 @@
   font-size: calc(12 * var(--u)); font-weight: 600; line-height: calc(19 * var(--u)); letter-spacing: 0.04em; text-transform: none; transition: background 120ms ease; }
 #statsHead[href]:hover::before { background: var(--focus); }
 
-/* Keys. Light comes at once and goes slowly, as on a phosphor. */
+/* Keys. Light comes at once and goes slowly, as on a phosphor, in a few steps: a smooth fade draws
+   every key it touches again on every frame, which takes most of a core while typing. */
 body.dark {
   --key-bg: var(--cap); --key-fg: var(--legend); --key-dim: var(--dim); --key-border: var(--border);
   --held: color-mix(in oklab, var(--accent) 14%, var(--cap)); --heat-live: var(--held);
 }
-.key { transition: background 260ms ease-out, transform 90ms ease, box-shadow 420ms ease-out; }
-.key.pressed { transition-duration: 30ms; }
+.key { transition: background 280ms steps(4), box-shadow 420ms steps(6); }
+.key.pressed, .key::before, .key::after { transition: none; }
 body.dark .key .hold, body.dark .key .shifted { color: var(--muted); }
 body.dark .key.trans, body.dark .key.blank, body.dark .key.ghost { background: var(--cap-off); border-color: var(--border-off); }
 body.dark .key.trans .hold, body.dark .key.trans .shifted { color: var(--key-dim); }
@@ -94,6 +95,47 @@ body.dark .key:is(.hs1, .hs2, .hs3, .hs4, .lh1, .lh2, .lh3, .lh4) { --key-fg: va
 body.dark .key:is(.hs5, .hs6, .lh5, .lh6) { --key-fg: var(--canvas); }
 body.dark .key:is(.hs1, .hs2, .hs3, .hs4, .lh1, .lh2, .lh3, .lh4) :is(.hold, .shifted) { color: var(--legend); }
 body.dark .key:is(.hs5, .hs6, .lh5, .lh6) :is(.hold, .shifted) { color: var(--canvas); }
+
+/* Combos between their keys: symbols in the legends' tone, what a combo does in the tabs'. The keys'
+   own small legends step back from the edge to let them sit there. */
+.seam {
+  position: absolute; z-index: 3; box-sizing: border-box; transform: translate(-50%, -50%); pointer-events: none;
+  min-width: calc(15 * var(--u)); padding: 0 calc(4 * var(--u)); text-align: center; white-space: nowrap;
+  font-size: calc(11.5 * var(--u)); font-weight: 600; line-height: calc(15 * var(--u));
+  color: #dca06c; background: var(--canvas); border: 1px solid var(--border-lit); border-radius: calc(8 * var(--u));
+  transition: background 280ms steps(4), color 280ms steps(4), box-shadow 420ms steps(6); }
+.seam.does { color: var(--tab); }
+#board.seams .key .hold { align-self: start; transform: translateY(-14%); }
+#board.seams .key .shifted { align-self: end; transform: translateY(14%); }
+.seam.lit { z-index: 5; color: var(--canvas); background: var(--focus); border-color: var(--focus); transition: none;
+  box-shadow: 0 0 6px rgba(var(--glow), 0.8), 0 0 20px rgba(var(--glow), 0.5); }
+/* The rest, by a map of their row, under the outer columns. */
+.wide { position: absolute; left: 2px; bottom: 4px; pointer-events: none; display: grid; gap: calc(5 * var(--u));
+  font-size: calc(10.5 * var(--u)); line-height: 1.2; }
+.wide .combo-row { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+.wide b { color: #dca06c; font-weight: 600; }
+.wide .lit b { color: var(--focus); text-shadow: 0 0 8px rgba(var(--glow), 0.7); }
+.dots { display: flex; gap: calc(1.8 * var(--u)); }
+.dots i { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); border-radius: 1px; background: #452b1c; }
+.dots i.on { background: var(--accent); box-shadow: 0 0 5px rgba(var(--glow), 0.6); }
+
+/* The leader's choices, and what Shift changes: the keys with something to say, the rest put aside. */
+#board.guide .key::before { opacity: 0; }
+#board.leader .combo-pill, #board.leader .combo-links { display: none; }      /* its own chord's, over the choices */
+body.dark #board.guide .key:not(.pressed) { --key-fg: var(--legend); }
+body.dark #board.guide .key:not(.pressed) :is(.hold, .shifted) { color: var(--muted); }
+#board.shift .seam { color: var(--focus); border-color: #a5602f; box-shadow: 0 0 10px -1px rgba(var(--glow), 0.45); }
+body.dark #board.guide .key.off:not(.pressed) { background: transparent; border-color: var(--border-off); box-shadow: none; }
+#board.guide .key.off:not(.pressed):not(.activator):not(.mod) > div { opacity: 0.18; }
+#board.shift .key.off:not(.pressed):not(.activator):not(.mod) > div { opacity: 0.4; }      /* a capital may still be wanted */
+body.dark #board.guide .key.go:not(.pressed) { background: #38210f; border-color: #a5602f; --key-fg: var(--focus); box-shadow: 0 0 12px -2px rgba(var(--glow), 0.45); }
+body.dark #board.guide .key.more:not(.pressed) { background: #2b1a0e; border-style: dashed; box-shadow: none; }
+#board.guide .key.go .tap { font-size: calc(var(--kh) * 0.4); }
+#board.guide .key.go .tap.mid { font-size: calc(var(--kh) * 0.26); }
+#board.guide .key.go .tap.long { font-size: calc(var(--kh) * 0.19); }
+#board.guide .key.go:not(.pressed) .tap { text-shadow: 0 0 10px rgba(var(--glow), 0.45); }
+#board.guide .key.go .shifted { justify-self: start; margin-left: 9%; font-size: calc(var(--kh) * 0.17); font-weight: 600; }
+#layerName .under { opacity: 0.6; }
 
 #layerSub, #status, #title { color: var(--muted); }
 #status { font-size: calc(12 * var(--u)); }

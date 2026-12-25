@@ -41,6 +41,7 @@ hud: _check_yq_version
     keymap -c "{{ draw }}/config.yaml" parse -z "{{ config }}/base.keymap" |
         yq -y '.layout = {dts_layout: "modules/boards/urchin/boards/shields/urchin/urchin-layouts.dtsi"}' >"{{ draw }}/hud-keymap.yaml"
     ZMKHUD_CONFIG="{{ draw }}/hud.yaml" nix run .#zmk-layer-hud -- import
+    python3 scripts/hud_leader.py "{{ config }}/leader.dtsi" "{{ draw }}/hud.definitions.json"
 
 # initialize west
 init:

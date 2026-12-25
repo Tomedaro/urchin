@@ -1,0 +1,552 @@
+diff --git a/host/keymap.py b/host/keymap.py
+index 46b9372..1ab5f65 100644
+--- a/host/keymap.py
++++ b/host/keymap.py
+@@ -1013,6 +1013,9 @@ def build_message(cfg, definitions):
+         "zmk_layers": zmk_layers,
+         "base": base,
+         "extras": extras,
++        # What hud/guide.js shows of combos, leader sequences and Shift: the config's words for them,
++        # and the sequences written beside the drawing.
++        "guide": dict(cfg["guide"], sequences=definitions.get("leader") or []) if isinstance(cfg.get("guide"), dict) else None,
+     }
+ 
+ 
+diff --git a/hud/guide.js b/hud/guide.js
+new file mode 100644
+index 0000000..7c883e2
+--- /dev/null
++++ b/hud/guide.js
+@@ -0,0 +1,162 @@
++/* zmk-layer-hud — what the keyboard would do that no legend says: the combos on the layer in use,
++ * where a leader sequence can go from here, and what Shift makes of each key. Without a DOM: hud.js
++ * draws the answers.
++ *
++ * The keymap message's `guide` (host/keymap.py: the config's own, and the sequences the definitions
++ * carry) says what is particular to a keymap; a config with none is shown none of this:
++ *   { sequences: [[["E","A"], "α"], ...],        a leader's keys, and what they give
++ *     leader: { combos: ["Leader", ...],         the leader's combos, by their legend; one that
++ *                                                names Shift gives the next letter as a capital
++ *               term_ms, idle_ms, hold_ms,       how that chord is struck: its keys this close, the
++ *                                                keyboard idle this long before, let go this soon
++ *               groups: { E: "Greek" } },        a name for the sequences behind a key
++ *     combos: { "Smart Mouse": "Mouse" },        a shorter legend for a combo
++ *     shift: { Magic: "Caps" } }                 what Shift makes of a legend, where the drawing's
++ *                                                shifted legend and a US layout do not say
++ */
++(function (root) {
++  "use strict";
++  const View = (typeof module === "object" && module.exports) ? require("./view.js") : root.ZmkView;
++
++  const US = {};
++  "1!2@3#4$5%6^7&8*9(0)-_=+[{]}\\|;:'\",<.>/?`~".match(/../g).forEach(p => { US[p[0]] = p[1]; });
++
++  const guideOf = data => (data && data.guide) || {};
++  const upper = t => { if (t === "ß") return "ẞ"; const u = t.toUpperCase(); return [...u].length === [...t].length ? u : t; };
++
++  // What Shift makes of a legend, or null when it changes nothing but a letter's case.
++  function shifted(data, tap, drawn) {
++    const own = guideOf(data).shift || {};
++    return own[tap] || drawn || US[tap] || null;
++  }
++
++  /* The combos on a layer: {positions, label, shifted, seam}. `seam`: two keys side by side, or one
++   * above the other, whose combo can be written between them. */
++  function combos(data, layer) {
++    const names = guideOf(data).combos || {}, keys = data.layout.keys;
++    return data.combos.filter(c => c.layers.includes(layer)).map(c => {
++      const label = names[c.key.tap] || c.key.tap;
++      const [a, b] = c.positions.map(i => keys[i]);
++      const seam = c.positions.length === 2 && Math.hypot(a.x - b.x, a.y - b.y) < 1.3 * Math.max(a.w, a.h);
++      return { positions: c.positions, label, shifted: shifted(data, label), seam };
++    });
++  }
++
++  // ---------- the leader ----------
++
++  /* Where a leader stands, from what keystrokes.js says was struck. The firmware (zmk-leader-key)
++   * waits for as long as it takes: each key tapped narrows the sequences down until one is complete
++   * or none is left, and nothing is typed meanwhile. Its Shift is ignored, so Shift+A is still A. */
++  function leader() {
++    let downs = [], pending = null, active = null;
++
++    const sequences = data => guideOf(data).sequences || [];
++    const settings = data => Object.assign({ combos: [], term_ms: 50, idle_ms: 0, hold_ms: 280 }, guideOf(data).leader);
++    const startsWith = (keys, path) => path.every((k, i) => keys[i] === k);
++
++    // The leader combo of a keystroke's key ("12,13": its ZMK positions), or null.
++    function comboOf(data, key) {
++      const at = key.split(",").map(p => View.idxAt(data, p)), set = settings(data).combos;
++      return data.combos.find(c => set.includes(c.key.tap) && c.positions.length === at.length && c.positions.every(p => at.includes(p))) || null;
++    }
++
++    // The board reads any keys struck together as their combo; the firmware asks for more, and two
++    // letters rolled quickly are two letters.
++    function struckAt(data, combo) {
++      const { term_ms, idle_ms } = settings(data), slack = (data.hud && data.hud.combo_slack_ms) || 0;
++      const last = combo.positions.map(p => { const d = downs.filter(d => d.idx === p).pop(); return d ? d.t : null; });
++      if (last.includes(null)) return null;
++      const first = Math.min(...last);
++      if (Math.max(...last) - first > term_ms + slack) return null;
++      if (downs.some(d => !combo.positions.includes(d.idx) && d.t < first && first - d.t < idle_ms)) return null;
++      return first;
++    }
++
++    function tapped(data, e) {
++      const key = data.layers[e.layer] && data.layers[e.layer][e.idx];
++      const tap = key ? key.tap : "";
++      if (/shift/i.test(tap) || (key && /shift/i.test(key.hold) && tap.length > 1)) { active.shift = true; return; }   // a sticky shift
++      const path = active.path.concat(tap.toUpperCase());
++      const left = sequences(data).filter(([keys]) => startsWith(keys, path));
++      if (left.length && !left.some(([keys]) => keys.length === path.length)) active.path = path;
++      else active = null;
++    }
++
++    // `out`: keystrokes.js's answer. Says whether anything changed.
++    function read(out, data, now) {
++      const before = JSON.stringify(active);
++      const held = new Set(out.board.held);
++      for (const e of out.said) {
++        if (e.say === "down") {
++          downs.push({ idx: e.idx, t: e.t });
++          if (downs.length > 16) downs.shift();
++        } else if (e.say === "combo") {
++          active = null; pending = null;               // a combo's own key: no sequence has one
++          const combo = comboOf(data, e.key), t = combo && struckAt(data, combo);
++          if (t !== null) pending = { positions: combo.positions, shift: /shift/i.test(combo.key.tap), t };
++        } else if (active && e.t > active.t) {
++          if (e.say === "keystroke" && e.as === "tap") tapped(data, e);
++          else if (e.say === "hold") {
++            const key = View.resolve(data, e.idx, [data.base]);
++            if (key && /ctrl|alt|gui|cmd|[⌃⌥⌘]/i.test(key.key.hold)) active = null;
++          }
++        }
++      }
++      if (pending) {
++        // Let go in time it was the leader; held, it is the modifiers the chord carries.
++        const inTime = now - pending.t < settings(data).hold_ms;
++        if (!inTime) pending = null;
++        else if (pending.positions.some(p => !held.has(p))) {
++          active = { path: [], shift: pending.shift, t: pending.t, at: now };
++          pending = null;
++        }
++      }
++      return JSON.stringify(active) !== before;
++    }
++
++    // A character reached the computer: no leader is waiting, whatever it looked like, since one
++    // that is takes every key. One already on its way when it began (30 ms) says nothing.
++    function typed(now) {
++      const was = active;
++      if (pending && now > pending.t) pending = null;
++      if (active && now - active.at > 30) active = null;
++      return active !== was;
++    }
++
++    // What each key would do next: legend -> {tap, hold, more}. `more`: it leads on to others.
++    function next(data) {
++      const by = new Map(), n = active.path.length, groups = settings(data).groups || {};
++      const say = t => (active.shift && [...t].length === 1 ? upper(t) : t);
++      for (const [keys, label] of sequences(data)) {
++        if (keys.length <= n || !startsWith(keys, active.path)) continue;
++        if (!by.has(keys[n])) by.set(keys[n], []);
++        by.get(keys[n]).push({ rest: keys.slice(n + 1), label: say(label) });
++      }
++      const out = new Map();
++      for (const [key, all] of by) {
++        const labels = all.map(s => s.label), short = labels.filter(l => [...l].length === 1);
++        if (all.length === 1) {
++          const { rest, label } = all[0];
++          out.set(key, { tap: label, hold: rest.length ? "then " + rest.join(" ") : "", more: rest.length > 0 });
++        } else {
++          out.set(key, { tap: short.length > 2 ? short.slice(0, 3).join("") : labels[0] + "…",
++            hold: (n === 0 && groups[key]) || (labels.length === 2 ? "+ " + labels[1] : labels.length + " more"), more: true });
++        }
++      }
++      return out;
++    }
++
++    // Its place, as the banner says it: "leader", then the name of each key's group.
++    function place(data) {
++      const groups = settings(data).groups || {};
++      return ["leader"].concat(active.path.map((k, i) => (i === 0 && groups[k]) || k));
++    }
++
++    return { read, typed, next, place, on: () => active !== null,
++             reset() { downs = []; pending = null; active = null; } };
++  }
++
++  const ZmkGuide = { combos, shifted, leader };
++  if (typeof module === "object" && module.exports) module.exports = ZmkGuide;
++  else root.ZmkGuide = ZmkGuide;
++})(typeof globalThis !== "undefined" ? globalThis : this);
+diff --git a/hud/hud.js b/hud/hud.js
+index b1f3a89..77cef79 100644
+--- a/hud/hud.js
++++ b/hud/hud.js
+@@ -138,6 +138,7 @@
+     const scale = width / lay.width;
+     state.scale = scale;
+     board.style.height = Math.ceil(lay.height * scale) + "px";
++    seams = { said: "", chips: new Map() };       // gone with the old board's keys
+     // Legends scale with the typical key height (see --kh in hud.css).
+     const kh = Math.min(...lay.keys.map(k => k.h)) * scale - GAP;
+     board.style.setProperty("--kh", Math.max(20, kh) + "px");
+@@ -263,8 +264,100 @@
+   // A key that carries a modifier: a home-row mod (hold legend) or the modifier key itself (tap).
+   const carries = (key, glyph) => !!key && ((key.hold && key.hold.includes(glyph)) || key.tap === glyph);
+ 
++  // ---------- the guide ----------
++
++  /* What no legend says (guide.js), drawn where the fingers would go: each combo of the layer in
++   * use between its keys, a waiting leader's choices on the keys that make them, and, while Shift
++   * alone is held, what it makes of each key. The last two put the board aside for as long as they
++   * last. */
++  const Guide = window.ZmkGuide;
++  const leader = Guide.leader();
++  const SHIFT_AFTER = 250;         // Shift held this long with nothing typed: it is being looked up
++  const SEAM_KEY = 68;             // keys smaller than this have no room for a combo between them
++  let shiftShown = false, shiftTimer = null, shiftSeen = false;
++  let seams = { said: "", chips: new Map() };
++
++  // The board's view: "leader", "shift", or null for the keys themselves.
++  const guiding = () => (!state.data.guide || state.pick || state.secure ? null : leader.on() ? "leader" : shiftShown ? "shift" : null);
++
++  // Shift by itself, held or waiting on the next key. A key typed under it is a capital: nothing
++  // to look up, until it is let go.
++  function watchShift(typed) {
++    const m = board.mods, on = !!m.shift && !m.ctrl && !m.alt && !m.cmd;
++    if (!on || (typed && !shiftShown)) { clearTimeout(shiftTimer); shiftTimer = null; }
++    if (!on) { const was = shiftShown; shiftSeen = shiftShown = false; return was; }
++    if (!shiftSeen && !typed) shiftTimer = setTimeout(() => { shiftTimer = null; shiftShown = true; render(); }, SHIFT_AFTER);
++    shiftSeen = true;
++    return false;
++  }
++
++  // A key's legends in the view, over its own: {tap, corner, hold, cls}.
++  function guided(view, r, next) {
++    if (!r) return { cls: "off" };
++    const own = r.key.tap || "";
++    if (view === "leader") {
++      const to = next.get(own.toUpperCase());
++      return to ? { tap: to.tap, corner: own, hold: to.hold, cls: to.more ? "go more" : "go" } : { cls: "off" };
++    }
++    const to = Guide.shifted(state.data, own, r.key.shifted);
++    return to ? { tap: to, corner: own, hold: "", cls: "go" } : { cls: "off" };
++  }
++
++  function renderSeams() {
++    const host = $("board"), view = guiding(), layer = stack()[0];
++    const room = parseFloat(host.style.getPropertyValue("--kh")) >= SEAM_KEY;
++    const said = !state.data.guide || view === "leader" || !room ? "" : `${layer}/${view}`;
++    host.classList.toggle("seams", said !== "");
++    if (said === seams.said) return;
++    for (const chip of seams.chips.values()) chip.remove();
++    if (seams.wide) seams.wide.remove();
++    seams = { said, chips: new Map(), wide: null };
++    if (!said) return;
++    const at = i => { const b = state.keyBoxes[i]; return [(b.l + b.r) / 2, (b.t + b.b) / 2]; };
++    for (const c of Guide.combos(state.data, layer)) {
++      if (view === "shift" && !(c.seam && c.shifted)) continue;
++      const label = view === "shift" ? c.shifted : c.label;
++      const key = c.positions.join();
++      if (c.seam) {
++        const chip = el("div", "seam" + ([...label].length > 1 ? " does" : ""), label);
++        const [a, b] = c.positions.map(at);
++        chip.style.left = (a[0] + b[0]) / 2 + "px"; chip.style.top = (a[1] + b[1]) / 2 + "px";
++        host.appendChild(chip);
++        seams.chips.set(key, chip);
++        continue;
++      }
++      // Keys apart, or more than two: a small map of their row, in the corner under it.
++      if (!seams.wide) { seams.wide = el("div", "wide"); host.appendChild(seams.wide); }
++      const chip = el("div", "combo-row"), map = el("span", "dots");
++      const keys = state.data.layout.keys, row = i => Math.floor(i / 10), left = i => i % 10 < 5;
++      keys.forEach((_, i) => {
++        if (row(i) === row(c.positions[0]) && left(i) === left(c.positions[0])) map.appendChild(el("i", c.positions.includes(i) ? "on" : ""));
++      });
++      chip.appendChild(map);
++      chip.appendChild(el("b", "", label));
++      seams.wide.appendChild(chip);
++      seams.chips.set(key, chip);
++    }
++  }
++
++  // A combo with a place of its own on the board lights up there, in place of a pill.
++  function lightSeam(p) {
++    const chip = seams.chips.get(p.positions.join());
++    if (!chip) return null;
++    const name = chip.querySelector("b") || chip, label = name.textContent;
++    chip.classList.add("lit");
++    const shown = {
++      hold: null,
++      held(legend) { shown.hold = legend; name.textContent = legend; },
++      down() { chip.classList.remove("lit"); name.textContent = label; },
++    };
++    if (p.hold) shown.held(p.hold);
++    return shown;
++  }
++
+   function renderKeys() {
+     const layers = stack();
++    const view = guiding(), next = view === "leader" ? leader.next(state.data) : null;
+     // The key that reached each layer up lights as its activator (keystrokes.js): the one pressed
+     // right before the layer appeared when positions are reported, else every key that can reach it.
+     const activators = new Set(board.activators);
+@@ -280,7 +373,7 @@
+     state.data.layout.keys.forEach((k, idx) => {
+       const e = state.keyEls[idx];
+       const r = resolveBinding(idx, layers);
+-      e.classList.remove("trans", "blank", "ghost", "held", "activator", "mod");
++      e.classList.remove("trans", "blank", "ghost", "held", "activator", "mod", "go", "more", "off");
+       if (!r) {
+         e.classList.add("blank");
+         fit(e.querySelector(".tap"), "");
+@@ -303,7 +396,15 @@
+       fit(e.querySelector(".tap"), shiftLegend(r.key.tap) || "", r.key.glyph);
+       setLegend(e.querySelector(".hold"), r.key.hold, r.key.glyph_hold);
+       setLegend(e.querySelector(".shifted"), r.key.shifted, r.key.glyph_shifted);
++      if (!view) return;
++      const g = guided(view, r, next);
++      e.classList.add(...g.cls.split(" "));
++      if (g.tap === undefined) return;
++      fit(e.querySelector(".tap"), g.tap);
++      e.querySelector(".hold").textContent = g.hold;
++      e.querySelector(".shifted").textContent = g.corner;
+     });
++    renderSeams();
+   }
+ 
+   // A drawer layer's banner label: the ZMK table's label when one id is drawn by it, else its name.
+@@ -354,7 +455,12 @@
+   // What to print on the banner: an inferred held/one-shot layer on top of the base, else the base.
+   function activeSummary() {
+     if (state.pick) return { name: layerLabel(state.pick), cls: state.pick === base() ? "off" : "momentary", sub: "picked · type to follow the keyboard" };
+-    const b = baseSummary();
++    const b = baseSummary(), view = guiding();
++    if (view === "leader") {
++      const more = [...leader.next(state.data).values()].some(k => k.more);
++      return { under: b.name, name: leader.place(state.data).join("/"), cls: "momentary", sub: (more ? "dashed keys open more · " : "") + "any other key cancels" };
++    }
++    if (view === "shift") return { under: b.name, name: "shift", cls: "momentary", sub: "" };
+     const top = board.oneShot || (board.momentary.length ? board.momentary[board.momentary.length - 1] : null);
+     if (!top) return b;
+     return { name: layerLabel(top), cls: "momentary",
+@@ -364,14 +470,16 @@
+   function renderBanner() {
+     const a = activeSummary();
+     $("layer").className = a.cls;
+-    $("layerName").textContent = a.name;
++    const name = $("layerName");
++    name.textContent = a.under ? "" : a.name;
++    if (a.under) { name.appendChild(el("span", "under", a.under + "/")); name.appendChild(el("span", "", a.name)); }
+     // A feed that says nothing sees a secret being typed (watched: []) is said on the banner, so
+     // that nobody types a password in front of it trusting that it would hold back.
+     const unwatched = !state.secure && Array.isArray(state.watched) && state.watched.length === 0;
+     $("layerSub").textContent = state.secure ? "secure input · typing hidden"
+       : unwatched ? (a.sub ? a.sub + " · typing not watched" : "typing not watched") : a.sub;
+     document.body.classList.toggle("unwatched", unwatched);
+-    $("board").className = a.cls;
++    $("board").className = [a.cls, guiding() && "guide " + guiding(), seams.said && "seams"].filter(Boolean).join(" ");
+   }
+ 
+   /* Secure input (host/hudfeed.py SecureInput): a secret is being typed, and the feed has
+@@ -386,6 +494,7 @@
+     document.body.classList.toggle("secure", on);
+     // What keystrokes.js keeps of the typing -- the keys down, the last few typed, what waits to be
+     // settled or told a tap from a hold -- goes with it (and nothing is read until it ends).
++    leader.reset();
+     apply(ks.read({ kind: "secure", on }, Date.now()));
+     if (on) {
+       if (window.keys && window.keys.clear) window.keys.clear();
+@@ -1313,6 +1422,8 @@
+   // when its time is up it fades; taken down early -- a bigger chord, a guess taken back, a secret --
+   // it goes at once.
+   function drawPill(p) {
++    const seam = lightSeam(p);
++    if (seam) return seam;
+     const positions = p.positions, key = p.key;
+     const board = $("board");
+     const pill = el("div", "combo-pill");
+@@ -1380,6 +1491,11 @@
+       else if (!state.demo && count(said)) counted = true;   // a GIF still: drawn, never counted
+     }
+     if (counted) { state.viewCache = null; armTally(); paintSessionHeat(); renderStats(); }
++    if (state.data && state.data.guide) {
++      const led = leader.read(out, state.data, Date.now());
++      const shift = watchShift(out.said.some(s => s.say === "down"));
++      if (led || shift) { render(); rendered = true; }
++    }
+     if (state.data && !rendered) {
+       if (before.layers.join("\n") !== board.layers.join("\n") || liveKey(before) !== liveKey(board) ||
+           before.oneShot !== board.oneShot || before.momentary.join("\n") !== board.momentary.join("\n")) render();
+@@ -1451,6 +1567,7 @@
+       board = loaded.board;
+       applyPrefs();                 // the config's hud.dark, until the viewer chose
+       state.pick = null;
++      leader.reset();
+       state.posOf = View.posOf(data);   // a session is kept by ZMK position
+       // Keystrokes on the keymap going away are not followed by the next one's keys.
+       state.lastStroke = null; state.lastOwnStroke = null;
+@@ -1492,6 +1609,7 @@
+     key(ev) {
+       if (typeof ev === "string") ev = JSON.parse(ev);
+       if (state.secure) return;   // nothing typed shows while it is a secret (setSecure)
++      if (ev.type === "keyDown" && !ev.repeat && state.data && state.data.guide && leader.typed(Date.now())) render();
+       statsKey(ev);   // first: what it typed counts even while positions place the keys
+       if (state.data && ev.type === "keyDown" && !ev.repeat) unpick();   // typing again: the board follows the keyboard
+       const out = apply(ks.read(ev.kind === "key" ? ev : Object.assign({ kind: "key" }, ev), Date.now()));
+diff --git a/hud/index.html b/hud/index.html
+index f7ad3f1..f931c44 100644
+--- a/hud/index.html
++++ b/hud/index.html
+@@ -20,6 +20,7 @@
+ <script src="keys.js"></script>
+ <script src="view.js"></script>
+ <script src="keystrokes.js"></script>
++<script src="guide.js"></script>
+ <script src="hud.js"></script>
+ </body>
+ </html>
+diff --git a/hud/tests/guide_test.js b/hud/tests/guide_test.js
+new file mode 100644
+index 0000000..c4af869
+--- /dev/null
++++ b/hud/tests/guide_test.js
+@@ -0,0 +1,136 @@
++#!/usr/bin/env node
++/* zmk-layer-hud — the guide (hud/guide.js) on the page, through the keyboard's messages: a combo in
++ * its place, a leader followed key by key, and what Shift changes. The chords and rolls are timed
++ * as the firmware times them, which is what tells a leader from two letters typed quickly.
++ *
++ *   node hud/tests/guide_test.js
++ */
++"use strict";
++const { loadPage } = require("./dom.js");
++
++let checks = 0, failures = 0;
++function check(what, ok, got) { checks++; if (!ok) { failures++; console.log("FAIL " + what + (got === undefined ? "" : ": " + got)); } }
++
++// Three columns on each hand, two rows, and a thumb. S+T is the leader; T holds Ctrl, S Shift, A Gui.
++const K = (tap, hold = "", shifted = "") => ({ tap, hold, shifted, type: "key" });
++const row = y => [0, 1, 2, 3, 4, 5].map(x => ({ x: 50 + x * 100, y, w: 100, h: 100, r: 0 }));
++const DATA = {
++  kind: "keymap", source: "t.yaml", title: "", base: "Base", combo_term: 30, combo_idle: 50,
++  hud: { width: 0, opacity: 86, press_ms: 320, release_ms: 60, held_timeout_ms: 5000, combo_pill_ms: 1000, combo_decide_ms: 300,
++         combo_slack_ms: 20, activator_ms: 400, one_shot_ms: 450, momentary_ms: 700, heatmap_ms: 5000 },
++  layout: { width: 600, height: 310, keys: row(60).concat(row(160)).concat([{ x: 300, y: 260, w: 100, h: 100, r: 0 }]) },
++  layer_order: ["Base", "Fn"], zmk_layers: {}, positions: {}, activators: [], extras: { base: "Base", sticky: [], search: ["Fn"] }, glyphs: {},
++  layers: { Base: [K("Q"), K("W"), K("B"), K("U"), K("L"), K("'"), K("A", "Gui"), K("S", "Shift"), K("T", "Ctrl"), K("E"), K("O"), K(",", "", ";"), K("Magic", "Shift")],
++            Fn: Array.from({ length: 13 }, (_, i) => K("F" + (i + 1))) },
++  combos: [{ positions: [7, 8], key: K("Leader"), layers: ["Base"] }, { positions: [6, 7, 8], key: K("Shift+Leader"), layers: ["Base"] },
++           { positions: [0, 1], key: K("Smart Mouse"), layers: ["Base"] }, { positions: [3, 9], key: K("("), layers: ["Base"] },
++           { positions: [6, 8], key: K("Cut"), layers: ["Base"] }],
++  guide: { leader: { combos: ["Leader", "Shift+Leader"], term_ms: 18, idle_ms: 150, hold_ms: 280, groups: { E: "Greek" } },
++           combos: { "Smart Mouse": "Mouse" }, shift: { "(": "<", Magic: "Caps" },
++           sequences: [[["A"], "ä"], [["S"], "ß"], [["U", "E"], "ü"], [["U", "S", "B"], "USB"], [["B", "L", "E"], "BLE"],
++                       [["E", "A"], "α"], [["E", "B"], "β"], [["E", "L"], "λ"], [["E", "E"], "ε"]] },
++};
++const [Q, W, B, U, L, QUOTE, A, S, T, E, O, COMMA, MAGIC] = DATA.layers.Base.map((_, i) => i);
++
++function page(data = DATA) {
++  const p = loadPage();
++  p.hud.load(data); p.hud.setLayers([]);
++  p.clock.advance(1000);
++  const cls = i => p.hud.state.keyEls[i].classList, leg = (i, c) => p.hud.state.keyEls[i].querySelector(c).textContent;
++  const down = i => p.hud.pressAt(i), up = i => p.hud.releaseAt(i), wait = ms => p.clock.advance(ms);
++  const banner = () => { const n = p.document.getElementById("layerName"); return (n.children || []).length ? n.children.map(c => c.textContent).join("") : n.textContent; };
++  const view = () => { const c = p.document.getElementById("board").classList; return c.contains("leader") ? "leader" : c.contains("shift") ? "shift" : null; };
++  const tap = i => { down(i); wait(60); up(i); wait(80); };
++  const chord = (keys, held = 80, apart = 4) => { for (const k of keys) { down(k); wait(apart); } wait(held); for (const k of keys) up(k); wait(80); };
++  const chips = () => p.document.getElementById("board").children.filter(c => c.classList.contains("seam")).map(c => c.textContent);
++  return { p, cls, leg, down, up, wait, banner, view, tap, chord, chips };
++}
++
++{ // The leader, a key at a time.
++  const g = page();
++  g.chord([S, T]);
++  check("the leader puts the board aside", g.view() === "leader" && g.banner() === "Base/leader", g.banner());
++  check("a key that ends a sequence says what it gives, and which key it is", g.leg(A, ".tap") === "ä" && g.leg(A, ".shifted") === "A" && g.cls(A).contains("go"));
++  check("one that leads on says so", g.cls(E).contains("more") && g.leg(E, ".tap") === "αβλ" && g.leg(E, ".hold") === "Greek", g.leg(E, ".tap"));
++  check("two behind a key are both named", g.leg(U, ".tap") === "ü…" && g.leg(U, ".hold") === "+ USB");
++  check("a word of its own says the rest of it", g.leg(B, ".tap") === "BLE" && g.leg(B, ".hold") === "then L E");
++  check("a key no sequence has is put aside", g.cls(Q).contains("off") && g.leg(Q, ".tap") === "Q");
++  g.wait(60000);
++  check("it waits as long as the firmware does", g.view() === "leader");
++  g.tap(E);
++  check("the group's keys come up in place", g.banner() === "Base/leader/Greek" && g.leg(A, ".tap") === "α" && g.leg(E, ".tap") === "ε", g.banner());
++  g.tap(A);
++  check("a sequence complete, the keys are back", g.view() === null && g.leg(A, ".tap") === "A" && g.banner() === "Base", g.banner());
++}
++{ // What ends it, and what does not.
++  const g = page();
++  g.chord([S, T]); g.tap(Q);
++  check("a key no sequence has cancels it", g.view() === null);
++  g.wait(500); g.chord([S, T]); g.down(S); g.wait(450);
++  check("a Shift held under it does not", g.view() === "leader");
++  g.up(S); g.wait(80);
++  check("nor does letting it go", g.view() === "leader");
++  g.down(T); g.wait(450); g.up(T); g.wait(80);
++  check("a Ctrl does", g.view() === null);
++  g.wait(500); g.chord([S, T]); g.tap(S);
++  check("a tapped home-row key is its letter", g.view() === null);
++  const x = () => g.p.hud.key({ type: "keyDown", chars: "x", name: null, flags: {} });
++  g.wait(500); g.down(S); g.wait(4); g.down(T); g.wait(80); g.up(S); g.up(T); g.wait(10); x(); g.wait(80);
++  check("a character already on its way says nothing", g.view() === "leader");
++  x();
++  check("a character typed says no leader is waiting", g.view() === null);
++  g.wait(500); g.chord([S, T]); g.p.hud.receive({ kind: "secure", on: true });
++  check("a secret puts the board back", g.view() === null);
++}
++{ // Not a leader.
++  const g = page();
++  g.chord([S, T], 400);
++  check("the chord held is its modifiers", g.view() === null);
++  g.wait(1000); g.chord([S, T], 30, 45);
++  check("two letters rolled are letters", g.view() === null);
++  g.wait(1000); g.tap(Q); g.chord([S, T]);
++  check("nor is a chord straight after a letter", g.view() === null);
++  g.wait(1000); g.chord([S, T]);
++  check("and once the keyboard has been idle, it is", g.view() === "leader");
++}
++{ // With Shift, the next letter is a capital.
++  const g = page();
++  g.chord([A, S, T]);
++  check("Shift+Leader shows capitals", g.view() === "leader" && g.leg(A, ".tap") === "Ä" && g.leg(S, ".tap") === "ẞ" && g.leg(B, ".tap") === "BLE", g.leg(A, ".tap"));
++}
++{ // Combos between their keys.
++  const g = page();
++  check("neighbours have their combo between them, by its short name", g.chips().join() === "Leader,Mouse,(", g.chips().join());
++  g.down(Q); g.wait(3); g.down(W); g.wait(400);
++  const chip = g.p.document.getElementById("board").children.find(c => c.textContent === "Mouse");
++  check("struck, it lights where it is, with no pill", chip.classList.contains("lit") && !g.p.document.getElementById("board").children.some(c => c.classList.contains("combo-pill")));
++  g.up(Q); g.up(W); g.wait(2000);
++  check("and goes out", !chip.classList.contains("lit"));
++  g.p.hud.setLayers([1]); g.wait(400);
++  check("a layer with no combos shows none", g.chips().length === 0, g.chips().join());
++  g.p.hud.setLayers([]); g.wait(400);
++  g.chord([S, T]);
++  check("nor does a waiting leader", g.chips().length === 0);
++}
++{ // Shift.
++  const g = page(), flags = on => g.p.hud.key({ type: "flagsChanged", flags: on });
++  flags({ shift: true }); g.wait(200);
++  check("Shift for a capital changes nothing yet", g.view() === null);
++  g.wait(100);
++  check("held, it says what it changes", g.view() === "shift" && g.leg(COMMA, ".tap") === ";" && g.leg(QUOTE, ".tap") === '"' && g.leg(MAGIC, ".tap") === "Caps");
++  check("a letter is no news", g.cls(Q).contains("off"));
++  check("combos too, those it changes", g.chips().join() === "<", g.chips().join());
++  flags({});
++  check("let go, the keys are back", g.view() === null && g.leg(COMMA, ".tap") === "," && g.chips().length === 3);
++  flags({ shift: true }); g.wait(100); g.tap(Q); g.wait(2000);
++  check("typing a capital never brings it up", g.view() === null);
++  flags({}); flags({ shift: true, ctrl: true }); g.wait(1000);
++  check("nor does Shift with another modifier", g.view() === null);
++}
++{ // A config that asks for none of it.
++  const g = page(Object.assign({}, DATA, { guide: null }));
++  g.chord([S, T]);
++  check("no guide, no change", g.view() === null && g.chips().length === 0);
++}
++console.log(`${checks} guide checks, ${failures} failures`);
++process.exit(failures ? 1 : 0);

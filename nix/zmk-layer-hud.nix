@@ -57,6 +57,8 @@ stdenvNoCC.mkDerivation rec {
     ./zmk-layer-hud-screen.patch
     # The stats beside the keys grow with a HUD resized larger; upstream's stay 188px.
     ./zmk-layer-hud-side.patch
+    # Combos between their keys, a waiting leader's choices, and what Shift changes.
+    ./zmk-layer-hud-guide.patch
   ];
 
   # `start` appends keybinds to ~/.config/hypr/hyprland.lua, which Home Manager

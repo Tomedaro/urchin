@@ -111,6 +111,8 @@ systemctl --user stop urchin-hud
 ZMKHUD_CONFIG=$PWD/draw/hud.yaml nix run .#zmk-layer-hud -- start
 ```
 
+Besides the layer, it shows what no key legend says. Each combo sits between its keys, on the layers where it works and while the keys are large enough. After Leader, the board shows where each key leads until a sequence ends or another key cancels it. Shift held for a moment shows what it changes besides capitals. `guide:` in [`draw/hud.yaml`](draw/hud.yaml) has the names and timings; the leader's legends are the comments in [`config/leader.dtsi`](config/leader.dtsi).
+
 Drag the HUD to move it. Dragged across the edge to the other monitor, it hops there; drag it again to place it. It opens on that monitor from then on, and on another one while that is unplugged.
 
 Colours are in [`nix/zmk-layer-hud-theme.css`](nix/zmk-layer-hud-theme.css). Over USB, reading the signal needs the package's udev rule, through `services.udev.packages`. The upstream `setup`, `update` and `autostart` commands do not apply to the Nix package, and it does not write the `shortcuts:` keybinds, because Home Manager owns the Hyprland config.

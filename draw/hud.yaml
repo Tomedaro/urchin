@@ -14,3 +14,28 @@ combo_idle_ms: 50
 # switches to light ones is left out.
 hud: { dark: 1 }
 stats: { theme: false }
+
+# What the HUD shows beyond the keys (hud/guide.js in nix/zmk-layer-hud-guide.patch): each combo
+# between its keys, a waiting leader's choices on the board, and what a held Shift changes. The
+# leader's sequences come from config/leader.dtsi, through `just hud`.
+guide:
+  leader:
+    combos: [Leader, Shift+Leader]
+    # When the firmware takes S+T for the leader: COMBO_TERM_FAST, COMBO_IDLE_FAST, and the
+    # tapping term of the home-row mods.
+    term_ms: 18
+    idle_ms: 150
+    hold_ms: 280
+    groups: { E: Greek }
+  # Shorter legends for combos.
+  combos:
+    Smart Mouse: Mouse
+    PDesk: Desk ←
+    NDesk: Desk →
+    Shift+Leader: ⇧ Leader
+    "< (": "("
+    "> )": ")"
+    "{ [": "["
+    "} ]": "]"
+  # What Shift gives, where neither the drawing's shifted legend nor a US layout says it.
+  shift: { "(": "<", ")": ">", Spc: ". ⇧", Magic: Caps }
