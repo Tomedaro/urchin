@@ -32,4 +32,18 @@ guide:
     PDesk: Desk ←
     NDesk: Desk →
   # What Shift gives, where neither the drawing's shifted legend nor a US layout says it.
-  shift: { Spc: ". ⇧", Magic: Caps }
+  # Nothing: Shift only makes a capital, and the corner has the letter's relative (Second layer).
+  shift:
+    Spc: ". ⇧"
+    Magic: Caps
+    Ь:
+    Ш:
+    Й:
+    У:
+    І:
+    А:
+    Г:
+    Е:
+    О:
+    Ч:
+    В:

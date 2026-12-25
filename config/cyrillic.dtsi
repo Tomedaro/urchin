@@ -1,0 +1,171 @@
+/* One Cyrillic for Ukrainian and Russian.
+ *
+ * The computer stays on a standard Ukrainian layout; the letters' places live here. Each key sends
+ * the key that layout has the letter on, by the names of a US keyboard: А is on F there, so CY_A
+ * sends F. The Russian ы э ъ ё are on its AltGr, as on Linux.
+ */
+
+/* The switch, one key for both ways (Fn + B). It says which layout it wants rather than "the next
+ * one", so that pressing it again always brings the keyboard and the computer back together:
+ * F13 selects Ukrainian, F15 English. The computer has to be told so (readme.md, "Cyrillic"). */
+#define IN_CYRILLIC &kp F13
+#define IN_ENGLISH  &kp F15
+
+ZMK_MACRO(to_cyr, bindings = <IN_CYRILLIC &to CYR>; wait-ms = <0>; tap-ms = <5>;)
+ZMK_MACRO(to_def, bindings = <IN_ENGLISH &to DEF>; wait-ms = <0>; tap-ms = <5>;)
+ZMK_MACRO(cy_game, bindings = <IN_ENGLISH &to GAME>; wait-ms = <0>; tap-ms = <5>;)
+
+/* Letters. With Ctrl, Alt or Gui held the English key goes out instead: Ctrl + C is copy, not the
+ * Ctrl + X that Ч would make it. */
+#define CY_LETTER(NAME, KEY, ENGLISH) SHORTCUT_MORPH(cy_##NAME, &kp KEY, &kp ENGLISH)
+
+CY_LETTER(soft, M, Q)         // Ь
+CY_LETTER(sha,  I, W)         // Ш
+CY_LETTER(ze,   P, F)         // З
+CY_LETTER(pe,   G, P)         // П
+CY_LETTER(be,   COMMA, B)     // Б
+CY_LETTER(yot,  Q, J)         // Й
+CY_LETTER(el,   K, L)         // Л
+CY_LETTER(u,    E, U)         // У
+CY_LETTER(i,    S, Y)         // І
+CY_LETTER(ya,   Z, SQT)       // Я
+
+CY_LETTER(a,    F, A)         // А
+CY_LETTER(er,   H, R)         // Р
+CY_LETTER(es,   C, S)         // С
+CY_LETTER(te,   N, T)         // Т
+CY_LETTER(he,   U, G)         // Г
+CY_LETTER(em,   V, M)         // М
+CY_LETTER(en,   Y, N)         // Н
+CY_LETTER(e,    T, E)         // Е
+CY_LETTER(y,    B, I)         // И
+CY_LETTER(o,    J, O)         // О
+
+CY_LETTER(yery, RA(S), Z)     // Ы
+CY_LETTER(kha,  LBKT, X)      // Х
+CY_LETTER(che,  X, C)         // Ч
+CY_LETTER(de,   L, D)         // Д
+CY_LETTER(ve,   D, V)         // В
+CY_LETTER(ka,   R, K)         // К
+CY_LETTER(zhe,  SEMI, H)      // Ж
+
+// Their relatives, on the Second layer.
+CY_LETTER(hard,  RA(RBKT), Q) // Ъ
+CY_LETTER(shcha, O, W)        // Щ
+CY_LETTER(apos,  GRAVE, J)    // '
+CY_LETTER(yu,    DOT, U)      // Ю
+CY_LETTER(yi,    RBKT, Y)     // Ї
+CY_LETTER(eh,    RA(SQT), A)  // Э
+CY_LETTER(ghe,   RA(U), G)    // Ґ
+CY_LETTER(ye,    SQT, E)      // Є
+CY_LETTER(yo,    RA(T), O)    // Ё
+CY_LETTER(tse,   W, C)        // Ц
+CY_LETTER(ef,    A, V)        // Ф
+
+/* Home-row mods over the letters: one hold-tap each, since a hold-tap taps one behavior. */
+MAKE_HRM(cyh_a,  &kp, &cy_a,  KEYS_R THUMBS)
+MAKE_HRM(cyh_er, &kp, &cy_er, KEYS_R THUMBS)
+MAKE_HRM(cyh_es, &kp, &cy_es, KEYS_R THUMBS)
+MAKE_HRM(cyh_te, &kp, &cy_te, KEYS_R THUMBS)
+MAKE_HRM(cyh_en, &kp, &cy_en, KEYS_L THUMBS)
+MAKE_HRM(cyh_e,  &kp, &cy_e,  KEYS_L THUMBS)
+MAKE_HRM(cyh_y,  &kp, &cy_y,  KEYS_L THUMBS)
+MAKE_HRM(cyh_o,  &kp, &cy_o,  KEYS_L THUMBS)
+ZMK_HOLD_TAP(cyh_yery, bindings = <&mo>, <&cy_yery>; flavor = "balanced";
+             tapping-term-ms = <220>; quick-tap-ms = <QUICK_TAP_MS>;)
+
+/* Punctuation, with the same Shift as in English. */
+SIMPLE_MORPH(cy_comma_shift, SFT, &kp LS(FSLH), &kp LS(N4))    // , | ;
+SHORTCUT_MORPH(cy_comma, &cy_comma_shift, &kp COMMA)
+SIMPLE_MORPH(cy_dot_shift, SFT, &kp FSLH, &kp LS(N6))          // . | :
+SHORTCUT_MORPH(cy_dot, &cy_dot_shift, &kp DOT)
+SIMPLE_MORPH(cy_qexcl, SFT, &kp LS(N7), &kp LS(N1))            // ? | !
+
+ZMK_MACRO(cy_dot_spc, bindings = <&kp FSLH &kp SPACE &sk LSHFT>; wait-ms = <0>; tap-ms = <5>;)
+SIMPLE_MORPH(cy_spc, SFT, &kp SPACE, &cy_dot_spc)
+ZMK_HOLD_TAP(cyh_space, bindings = <&kp>, <&cy_spc>; flavor = "tap-preferred";
+             tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
+
+/* Magic: repeats a letter, else a sticky Shift; caps-word with Shift. Seven letters sit on what
+ * are punctuation keys in English, which the English versions of both would not take for letters. */
+#define CY_PUNCT_KEYS LBKT RBKT SEMI SQT COMMA DOT
+
+/ {
+    behaviors {
+        cy_caps: cy_caps {
+            compatible = "zmk,behavior-caps-letters";
+            #binding-cells = <0>;
+            letters = <CY_PUNCT_KEYS RA(SQT) RA(RBKT)>;
+            continue-list = <UNDERSCORE BACKSPACE DELETE GRAVE>;
+        };
+    };
+};
+ZMK_ADAPTIVE_KEY(
+    cy_repeat, bindings = <&sk LSHFT>;
+    repeat {
+      trigger-keys = <A B C D E F G H I J K L M N O P Q R S T U V W X Y Z CY_PUNCT_KEYS>;
+      bindings = <&key_repeat>;
+      max-prior-idle-ms = <1200>;
+      strict-modifiers;
+    };)
+ZMK_MOD_MORPH(cy_magic_tap, bindings = <&cy_repeat>, <&cy_caps>; mods = <(MOD_LSFT | MOD_RSFT)>;)
+ZMK_HOLD_TAP(cyh_magic, bindings = <&kp>, <&cy_magic_tap>; flavor = "balanced";
+             tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
+
+/* Symbols on combos. What Ukrainian has elsewhere is sent from there; the five it does not have
+ * at all are typed in English, with a switch there and back around them. */
+#define CY_VIA_ENGLISH(NAME, KEY)                                              \
+  ZMK_MACRO(NAME, bindings = <IN_ENGLISH &kp KEY IN_CYRILLIC>; wait-ms = <0>;  \
+            tap-ms = <2>;)
+
+CY_VIA_ENGLISH(cy_at, AT)
+CY_VIA_ENGLISH(cy_hash, HASH)
+CY_VIA_ENGLISH(cy_caret, CARET)
+CY_VIA_ENGLISH(cy_amps, AMPS)
+CY_VIA_ENGLISH(cy_backtick, GRAVE)
+
+SIMPLE_MORPH(cy_grave_shift, SFT, &cy_backtick, &kp RA(LS(GRAVE)))   // ` | ~
+SHORTCUT_MORPH(cy_grave, &cy_grave_shift, &kp GRAVE)
+SHORTCUT_MORPH(cy_bslh, &kp RA(BSLH), &kp BSLH)                      // \ | the vertical bar
+SIMPLE_MORPH(cy_slash_shift, SFT, &kp RA(FSLH), &kp LS(N7))          // / | ?
+SHORTCUT_MORPH(cy_slash, &cy_slash_shift, &kp FSLH)
+SIMPLE_MORPH(cy_lpar, SFT, &kp LS(N9), &kp RA(N6))                   // ( | <
+SIMPLE_MORPH(cy_rpar, SFT, &kp LS(N0), &kp RA(N7))                   // ) | >
+SHORTCUT_MORPH(cy_lbkt, &kp RA(N9), &kp LBKT)                        // [ | {
+SHORTCUT_MORPH(cy_rbkt, &kp RA(N0), &kp RBKT)                        // ] | }
+SIMPLE_MORPH(cy_laquo, SFT, &kp RA(COMMA), &kp RA(LS(COMMA)))        // « | „
+SIMPLE_MORPH(cy_raquo, SFT, &kp RA(DOT), &kp RA(LS(DOT)))            // » | “
+SIMPLE_MORPH(cy_dash, SFT, &kp RA(LS(MINUS)), &kp RA(MINUS))         // – | —
+
+ZMK_COMBO(cy_laquo, &cy_laquo,     RT1 RT2, CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(cy_raquo, &cy_raquo,     RT2 RT3, CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(cy_lpar,  &cy_lpar,      RM1 RM2, CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST, RS(LCTRL), KEYS_L)
+ZMK_COMBO(cy_rpar,  &cy_rpar,      RM2 RM3, CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST, RS(LALT),  KEYS_L)
+ZMK_COMBO(cy_lbkt,  &cy_lbkt,      RB1 RB2, CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(cy_rbkt,  &cy_rbkt,      RB2 RB3, CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(cy_at,    &cy_at,        LT3 LM3, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_hash,  &cy_hash,      LT2 LM2, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_dllr,  &kp RA(N4),    LT1 LM1, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_grave, &cy_grave,     LM3 LB3, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_bslh,  &cy_bslh,      LM2 LB2, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_caret, &cy_caret,     RT0 RM0, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_amps,  &cy_amps,      RT3 RM3, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_dash,  &cy_dash,      RM0 RB0, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_fslh,  &cy_slash,     RM2 RB2, CYR, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+ZMK_COMBO(cy_game,  &cy_game,      RM1 RM2 RM3, CYR, COMBO_TERM_SLOW, COMBO_IDLE_FAST)
+// The next letter's relative: і → ї, е → є, г → ґ. No idle time: it comes in the middle of words.
+ZMK_COMBO(cy_second, &sl CYR2,     LM0 LB0, CYR, COMBO_TERM_SLOW, 0)
+
+/* Layers. Expand after the French ones, so that the layer IDs match the definitions. */
+#define CYRILLIC_LAYERS                                                                           \
+  ZMK_BASE_LAYER(Cyrillic,                                                                        \
+    &cy_soft &cy_sha &cy_ze &cy_pe &cy_be, &cy_yot &cy_el &cy_u &cy_i &cy_ya,                     \
+    &cyh_a LGUI 0 &cyh_er LALT 0 &cyh_es LSHFT 0 &cyh_te LCTRL 0 &cy_he,                          \
+        &cy_em &cyh_en LCTRL 0 &cyh_e RSHFT 0 &cyh_y LALT 0 &cyh_o LGUI 0,                        \
+    &cyh_yery NUM 0 &cy_kha &cy_che &cy_de &cy_ve, &cy_ka &cy_zhe &cy_comma &cy_dot &cy_qexcl,    \
+    &cyh_space LCTRL 0 &extend_thumb FN TAB, &extend_thumb FN_R RET &cyh_magic LSHFT 0)           \
+  ZMK_BASE_LAYER(Second,                                                                          \
+    &cy_hard &cy_shcha ___ ___ ___, &cy_apos ___ &cy_yu &cy_yi ___,                               \
+    &cy_eh ___ ___ ___ &cy_ghe, ___ ___ &cy_ye ___ &cy_yo,                                        \
+    ___ ___ &cy_tse ___ &cy_ef, ___ ___ ___ ___ ___,                                              \
+    ___ ___, ___ ___)

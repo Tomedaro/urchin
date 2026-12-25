@@ -37,6 +37,72 @@ parse_config:
     "&kp RA(MINUS)": { "t": "–", "s": "—" }
     "&kp RA(LS(FSLH))": …
 
+    # Cyrillic (config/cyrillic.dtsi); a letter's relative on the Second layer is in its corner.
+    "&to_cyr": Cyrillic
+    "&to_def": Base
+    "&cy_game": Game
+    "&sl 9": 2nd
+    "&cy_soft": { "t": "Ь", "s": "Ъ" }
+    "&cy_sha": { "t": "Ш", "s": "Щ" }
+    "&cy_ze": З
+    "&cy_pe": П
+    "&cy_be": Б
+    "&cy_yot": { "t": "Й", "s": "'" }
+    "&cy_el": Л
+    "&cy_u": { "t": "У", "s": "Ю" }
+    "&cy_i": { "t": "І", "s": "Ї" }
+    "&cy_ya": Я
+    "&cy_a": { "t": "А", "s": "Э" }
+    "&cy_er": Р
+    "&cy_es": С
+    "&cy_te": Т
+    "&cy_he": { "t": "Г", "s": "Ґ" }
+    "&cy_em": М
+    "&cy_en": Н
+    "&cy_e": { "t": "Е", "s": "Є" }
+    "&cy_y": И
+    "&cy_o": { "t": "О", "s": "Ё" }
+    "&cy_yery": Ы
+    "&cy_kha": Х
+    "&cy_che": { "t": "Ч", "s": "Ц" }
+    "&cy_de": Д
+    "&cy_ve": { "t": "В", "s": "Ф" }
+    "&cy_ka": К
+    "&cy_zhe": Ж
+    "&cy_hard": "Ъ"
+    "&cy_shcha": "Щ"
+    "&cy_apos": "'"
+    "&cy_yu": "Ю"
+    "&cy_yi": "Ї"
+    "&cy_eh": "Э"
+    "&cy_ghe": "Ґ"
+    "&cy_ye": "Є"
+    "&cy_yo": "Ё"
+    "&cy_tse": "Ц"
+    "&cy_ef": "Ф"
+    "&cy_comma": { "t": ',', "s": ';' }
+    "&cy_dot": { "t": '.', "s": ':' }
+    "&cy_qexcl": { "t": '?', "s": '!' }
+    "&cy_at": { "t": '@' }
+    "&cy_hash": { "t": '#' }
+    "&cy_caret": { "t": '^' }
+    "&cy_amps": { "t": '&' }
+    "&cy_grave": { "t": '`', "s": '~' }
+    "&cy_bslh": { "t": '\', "s": '|' }
+    "&cy_slash": { "t": '/', "s": '?' }
+    "&cy_lpar": { "t": '(', "s": '<' }
+    "&hm_combo_cy_lpar": { "t": '(', "s": '<' }
+    "&cy_rpar": { "t": ')', "s": '>' }
+    "&hm_combo_cy_rpar": { "t": ')', "s": '>' }
+    "&cy_lbkt": { "t": '[', "s": '{' }
+    "&cy_rbkt": { "t": ']', "s": '}' }
+    "&cy_dash": { "t": '–', "s": '—' }
+    "&cy_laquo": { "t": '«', "s": '„' }
+    "&cy_raquo": { "t": '»', "s": '“' }
+    "&kp RA(N4)": { "t": "$", "s": "€" }
+    "&cy_spc": { "t": Spc, "s": Sentence }
+    "&cy_magic_tap": Magic
+
     "&comma_morph": { "t": ",", "s": ";" }
     "&dot_morph": { "t": ".", "s": ":" }
     "&dot_spc": Sentence

@@ -4,16 +4,19 @@
             compatible = "zmk,behavior-urchin-guard";
             #binding-cells = <2>;
             action = <0>;
+            layer = <SYS>;
         };
         guard_boot: guard_boot {
             compatible = "zmk,behavior-urchin-guard";
             #binding-cells = <2>;
             action = <1>;
+            layer = <SYS>;
         };
         guard_clear: guard_clear {
             compatible = "zmk,behavior-urchin-guard";
             #binding-cells = <2>;
             action = <2>;
+            layer = <SYS>;
         };
     };
 };

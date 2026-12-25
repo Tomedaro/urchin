@@ -14,9 +14,10 @@ tested on the keyboard before relying on it.
 |---|---|
 | Base / Qwerty | Colemak-style or QWERTY typing with home-row mods. |
 | French and accent layers | Optional Colemak overlay for EurKEY accents and glyphs. |
+| Cyrillic / Second | Ukrainian and Russian letters by the sound of the Colemak keys, and their relatives. See [Cyrillic](#cyrillic). |
 | Mouse | Mouse movement, scrolling and buttons; Leader, then `M`. |
 | NumWord | Automatic number entry; Leader, then `N`. |
-| Fn / FnRight | Equivalent Extend maps reached by holding either inner thumb. |
+| Fn / FnRight | Equivalent Extend maps reached by holding either inner thumb. FnCyr, FnRightCyr and NumCyr are the same maps while typing Cyrillic. |
 | Num | Hold `Z` for mirrored number pads and operators. |
 | Workspace | Hold `Z` and the left inner thumb for Super+digits. |
 | Sys | Hold both inner thumbs for Bluetooth, media and maintenance. |
@@ -62,11 +63,27 @@ physical `T` position and tap `E` for é;
 hold `F` and tap `E` for ê. Accent holds resolve when another key is pressed,
 which makes fast same-hand rolls more likely to trigger accents.
 
-On Extend, the physical `B` and `V` positions send F13 and F14, for the host to
-bind; Linux names them `XF86Tools` and `XF86Launch5`. `W`+`F`+`P` sends Alt+Enter,
+On Extend, the physical `B` position switches between English and Cyrillic, and
+`V` sends F14 for the host to bind; Linux names it `XF86Launch5`. `W`+`F`+`P` sends Alt+Enter,
 the host's fullscreen toggle. Super+number workspace actions and desktop
 shortcuts also depend on host bindings.
 See the keymap source for all bindings and combo layer scopes.
+
+## Cyrillic
+
+One set of letters for Ukrainian and Russian, in [`config/cyrillic.dtsi`](config/cyrillic.dtsi). The computer stays on the standard Ukrainian layout and the firmware holds the arrangement, so other keyboards on the same computer are unaffected:
+
+```text
+Ь Ш З П Б   Й Л У І Я
+А Р С Т Г   М Н Е И О
+Ы Х Ч Д В   К Ж , . ?
+```
+
+`G`+`V`, then a letter, gives its relative: `Ь`→`Ъ`, `Ш`→`Щ`, `Й`→`'`, `У`→`Ю`, `І`→`Ї`, `А`→`Э`, `Г`→`Ґ`, `Е`→`Є`, `О`→`Ё`, `Ч`→`Ц`, `В`→`Ф`. Punctuation and the symbol combos stay where they are in English. With Ctrl, Alt or Super held the keys are the English ones, so Ctrl+`C` still copies. Leader is English only, and turning Game on returns to English.
+
+Hold either inner thumb and tap `B` to switch. The keyboard changes its letters and tells the computer which layout they need: **F13 selects Ukrainian, F15 English**. As each key names a layout, switching once more always brings the two back together. Standard Ukrainian has no `@`, `#`, `^`, `&` or backtick; for those the firmware selects English, types the symbol and selects Ukrainian again.
+
+The computer has to act on F13 and F15 before the next key arrives. On Linux an XKB option does; the NixOS configuration has it as `urchin:layout` (`modules/desktop/hyprland/keyboard.nix`). `ы`, `э`, `ъ` and `ё` need the AltGr layer of Linux's Ukrainian layout. Windows' has none of them, and macOS has `ё` on another key.
 
 ## Setup and local builds
 

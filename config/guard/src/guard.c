@@ -19,7 +19,7 @@
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define GUARD_LAYER 14
+#define GUARD_LAYER DT_INST_PROP(0, layer) /* The same for every instance. */
 #define GUARD_HOLD_MS 800
 
 enum guard_action { GUARD_RESET, GUARD_BOOT, GUARD_CLEAR };

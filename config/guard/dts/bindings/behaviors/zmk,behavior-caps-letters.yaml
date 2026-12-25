@@ -1,0 +1,12 @@
+description: Caps-word that also shifts letters found on punctuation keys
+compatible: "zmk,behavior-caps-letters"
+include: zero_param.yaml
+properties:
+  letters:
+    type: array
+    required: true
+    description: Keys to shift besides A-Z, with the modifiers they are sent with
+  continue-list:
+    type: array
+    required: true
+    description: Keys that neither are shifted nor end it, besides digits

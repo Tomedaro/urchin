@@ -6,3 +6,7 @@ properties:
     type: int
     required: true
     description: Maintenance action identifier
+  layer:
+    type: int
+    required: true
+    description: The only layer the action works on

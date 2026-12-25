@@ -31,8 +31,8 @@ index 0000000..17f8fa2
 + *                                                keyboard idle this long before, let go this soon
 + *               groups: { E: "Greek" } },        a name for the sequences behind a key
 + *     combos: { "Smart Mouse": "Mouse" },        a shorter legend for a combo
-+ *     shift: { Magic: "Caps" } }                 what Shift makes of a legend, where the drawing's
-+ *                                                shifted legend and a US layout do not say
++ *     shift: { Magic: "Caps", "Ш": null } }      what Shift makes of a legend, over the drawing's
++ *                                                shifted legend and a US layout; null: nothing
 + */
 +(function (root) {
 +  "use strict";
@@ -47,7 +47,7 @@ index 0000000..17f8fa2
 +  // What Shift makes of a legend, or null when it changes nothing but a letter's case.
 +  function shifted(data, tap, drawn) {
 +    const own = guideOf(data).shift || {};
-+    return own[tap] || drawn || US[tap] || null;
++    return tap in own ? own[tap] || null : drawn || US[tap] || null;
 +  }
 +
 +  /* The combos on a layer: {positions, label, shifted, seam}. `seam`: two keys side by side, or one

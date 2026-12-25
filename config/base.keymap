@@ -25,17 +25,22 @@
 #define FR_CIRC 5
 #define FR_DIAER 6
 #define FR_GLYPH 7
-#define MOUSE 8
-#define NUM_WORD 9
-#define FN 10
-#define FN_R 11
-#define NUM 12
-#define WORKSPACE 13
-#define SYS 14
-#define GAME 15
-#define GAME_NUM 16
-#define GAME_FN 17
-#define GAME_AUX 18
+#define CYR 8
+#define CYR2 9
+#define MOUSE 10
+#define NUM_WORD 11
+#define FN 12
+#define FN_R 13
+#define CYR_FN 14
+#define CYR_FN_R 15
+#define NUM 16
+#define CYR_NUM 17
+#define WORKSPACE 18
+#define SYS 19
+#define GAME 20
+#define GAME_NUM 21
+#define GAME_FN 22
+#define GAME_AUX 23
 
 #include "guard.dtsi"
 
@@ -43,7 +48,7 @@
 #define ___ &trans
 
 // Mode aliases. These must be defined before leader.dtsi is included.
-#define TO_DEF     &to DEF
+#define TO_DEF     &to_def // Base, with the computer back on English (cyrillic.dtsi).
 #define TO_QWERTY  &to QWERTY
 #define TO_GAME    &to GAME
 
@@ -192,11 +197,15 @@ ZMK_TAP_DANCE(game_esc_enter, bindings = <&kp ESC>, <&kp RET>;
 #define DSK_MGR   &kp LA(GRAVE)           // Desktop manager.
 
 #include "french.dtsi"
+#include "cyrillic.dtsi"
 
 /* Keymap */
 
 ZMK_CONDITIONAL_LAYER(sys, FN FN_R, SYS)
 ZMK_CONDITIONAL_LAYER(workspace, FN NUM, WORKSPACE)
+ZMK_CONDITIONAL_LAYER(cyr_fn, FN CYR, CYR_FN)
+ZMK_CONDITIONAL_LAYER(cyr_fn_r, FN_R CYR, CYR_FN_R)
+ZMK_CONDITIONAL_LAYER(cyr_num, NUM CYR, CYR_NUM)
 
 #ifndef ZMK_BASE_LAYER
   #define ZMK_BASE_LAYER(name, LT, RT, LM, RM, LB, RB, LH, RH)                 \
@@ -231,6 +240,8 @@ ZMK_BASE_LAYER(Qwerty,
 
 FRENCH_LAYERS
 
+CYRILLIC_LAYERS
+
 ZMK_BASE_LAYER(Mouse,
     ___ ___ ___ ___ ___, ___ &kp PG_UP U_MS_U &kp PG_DN ___,
     ___ ___ ___ ___ ___, U_WH_L U_MS_L U_MS_D U_MS_R U_WH_R,
@@ -245,22 +256,28 @@ ZMK_BASE_LAYER(NumWord,
     &kp N0 &kp RET, &kp DOT &kp BSPC
 )
 
-#define EXTEND_ROWS \
-    &kp F12 &kp F7 &kp F8 &kp F9 &kp F13, &kp HOME &kp LC(LEFT) &kp UP &kp LC(RIGHT) &kp END, \
-    &hml LGUI F11 &hml LALT F4 &hml LSHFT F5 &hml LCTRL F6 &tog FRENCH, &pgdn_gui LGUI PG_DN &kp LEFT &kp DOWN &kp RIGHT &kp PG_UP, \
+// The switch goes to the other language, so Fn has a version for each. French is English only.
+#define EXTEND_ROWS(SWITCH, FRENCH_KEY) \
+    &kp F12 &kp F7 &kp F8 &kp F9 SWITCH, &kp HOME &kp LC(LEFT) &kp UP &kp LC(RIGHT) &kp END, \
+    &hml LGUI F11 &hml LALT F4 &hml LSHFT F5 &hml LCTRL F6 FRENCH_KEY, &pgdn_gui LGUI PG_DN &kp LEFT &kp DOWN &kp RIGHT &kp PG_UP, \
     &num_hold NUM F10 &kp F1 &kp F2 &kp F3 &kp F14, &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &kp DEL, \
     &ctrl_space LCTRL 0 &extend_thumb FN TAB, &extend_thumb FN_R RET &cancel_shift LSHFT K_CANCEL
 
 #define EXTEND_LAYER(name, ...) ZMK_BASE_LAYER(name, __VA_ARGS__)
-EXTEND_LAYER(Fn, EXTEND_ROWS)
-EXTEND_LAYER(FnRight, EXTEND_ROWS)
+EXTEND_LAYER(Fn, EXTEND_ROWS(&to_cyr, &tog FRENCH))
+EXTEND_LAYER(FnRight, EXTEND_ROWS(&to_cyr, &tog FRENCH))
+EXTEND_LAYER(FnCyr, EXTEND_ROWS(TO_DEF, XXX))
+EXTEND_LAYER(FnRightCyr, EXTEND_ROWS(TO_DEF, XXX))
 
-ZMK_BASE_LAYER(Num,
-    ___ &kp N7 &kp N8 &kp N9 ___, &kp MINUS &kp N7 &kp N8 &kp N9 &kp FSLH,
-    &kp LGUI &hml LALT N4 &hml LSHFT N5 &hml LCTRL N6 ___, &kp PLUS &kp N4 &kp N5 &kp N6 &kp STAR,
-    XXX &kp N1 &kp N2 &kp N3 ___, &kp EQUAL &kp N1 &kp N2 &kp N3 &kp COMMA,
-    &kp N0 &extend_thumb FN RET, &kp DOT &kp BSPC
-)
+// Ukrainian has the slash, comma and dot on other keys.
+#define NUM_ROWS(SLASH, COMMA_KEY, DOT_KEY) \
+    ___ &kp N7 &kp N8 &kp N9 ___, &kp MINUS &kp N7 &kp N8 &kp N9 SLASH, \
+    &kp LGUI &hml LALT N4 &hml LSHFT N5 &hml LCTRL N6 ___, &kp PLUS &kp N4 &kp N5 &kp N6 &kp STAR, \
+    XXX &kp N1 &kp N2 &kp N3 ___, &kp EQUAL &kp N1 &kp N2 &kp N3 COMMA_KEY, \
+    &kp N0 &extend_thumb FN RET, DOT_KEY &kp BSPC
+
+EXTEND_LAYER(Num, NUM_ROWS(&kp FSLH, &kp COMMA, &kp DOT))
+EXTEND_LAYER(NumCyr, NUM_ROWS(&cy_slash, &cy_comma, &cy_dot))
 
 ZMK_BASE_LAYER(Workspace,
     XXX &kp LG(N7) &kp LG(N8) &kp LG(N9) XXX, XXX &kp LG(N7) &kp LG(N8) &kp LG(N9) XXX,
