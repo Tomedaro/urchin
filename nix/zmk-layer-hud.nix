@@ -62,6 +62,8 @@ stdenvNoCC.mkDerivation rec {
     # Games: a held Shift is not looked up on layers in `no_shift`, and a layer left undrawn
     # (the moment a second W would run) does not flicker in the banner.
     ./zmk-layer-hud-games.patch
+    # Upstream drops the counts of any second in which more was deleted than typed.
+    ./zmk-layer-hud-tally.patch
   ];
 
   # `start` appends keybinds to ~/.config/hypr/hyprland.lua, which Home Manager

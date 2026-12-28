@@ -1,0 +1,67 @@
+diff --git a/host/session.py b/host/session.py
+index 6e63eee..557039e 100644
+--- a/host/session.py
++++ b/host/session.py
+@@ -491,7 +491,7 @@ def rename_layer(directory=None, old=None, new=None, every=False, log=None):
+ def _numbers(presses, combos, members, t, layers=None):
+     """The numbers the commands print, from keys, combos (and their keys), the totals and the keys
+     on each layer: what the HUD's stats bar shows, worked out as it works them out."""
+-    wpm = round(t["active_net"] / 5 / (t["active_ms"] / 60000)) if t.get("active_ms", 0) >= 10000 else None
++    wpm = round(max(0, t["active_net"]) / 5 / (t["active_ms"] / 60000)) if t.get("active_ms", 0) >= 10000 else None
+     sfb = t["sfb"] / t["bigrams"] if t.get("bigrams", 0) >= SFB_MIN else None
+     strokes = presses - members + combos            # a combo is one keystroke made with several keys
+     # Each layer's share of the keys, the most used first: the bar's for the layer on screen.
+@@ -632,7 +632,9 @@ def _batch(msg):
+         return None
+     for k in TOTALS + ("peak_wpm",):
+         n = msg.get(k, 0)
+-        if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= MAX_COUNT * 1000:
++        # Net is typed less deleted: below zero in a batch that deleted more than it typed.
++        least = -MAX_COUNT * 1000 if k == "active_net" else 0
++        if not isinstance(n, int) or isinstance(n, bool) or not least <= n <= MAX_COUNT * 1000:
+             return None
+         delta[k] = n
+     delta["peak_wpm"] = min(delta["peak_wpm"], 400)   # a peak past this is a stuck timer, not typing
+diff --git a/host/session_test.py b/host/session_test.py
+index ec9c3c2..e092940 100644
+--- a/host/session_test.py
++++ b/host/session_test.py
+@@ -339,11 +339,24 @@ class StoreTest(Base):
+     def test_a_batch_that_does_not_add_up_is_dropped(self):
+         st = self.store()
+         for bad in (batch(1, presses={"base": {"3": -1}}), batch(2, presses={"base": {"x": 1}}),
+-                    batch(3, presses={"base": {"3": True}}), batch(4, chars="many")):
++                    batch(3, presses={"base": {"3": True}}), batch(4, chars="many"), batch(5, deleted=-1)):
+             st.apply(bad)
+         st.flush()
+         self.assertTrue(session.is_empty(self.active()))
+ 
++    def test_a_batch_that_deleted_more_than_it_typed_is_counted(self):
++        st = self.store()
++        st.apply(batch(1, presses={"base": {"3": 6}}, chars=2, deleted=6, active_ms=12000, active_net=-4))
++        st.flush()
++        s = self.active()
++        self.assertEqual((6, 2, 6, -4), (s["presses"]["base"]["3"], s["totals"]["chars"],
++                                         s["totals"]["deleted"], s["totals"]["active_net"]))
++        self.assertEqual(0, session.summary(s)["wpm"])                    # no speed below none
++        self.assertEqual(0, session.history(s)[0][1]["wpm"])
++        st.apply(batch(2, chars=104, active_ms=48000, active_net=104))    # what was deleted still counts
++        st.flush()
++        self.assertEqual(20, session.summary(self.active())["wpm"])
++
+     def test_a_reset_while_it_counts_wins(self):
+         st = self.store()
+         st.apply(batch(1, presses={"base": {"3": 5}}))
+diff --git a/hud/hud.js b/hud/hud.js
+index 5d9eea4..41a4d2c 100644
+--- a/hud/hud.js
++++ b/hud/hud.js
+@@ -1259,7 +1259,7 @@
+     const v = view();
+     const fingers = !!(state.data && state.data.fingers);
+     const live = Math.round(wpmOf(state.typing, now));
+-    const avg = v.active_ms >= 10000 ? Math.round(v.active_net / 5 / (v.active_ms / 60000)) : null;
++    const avg = v.active_ms >= 10000 ? Math.round(Math.max(0, v.active_net) / 5 / (v.active_ms / 60000)) : null;
+     const out = { fingers, avg, top: v.peak_wpm || null, hands: ["—", "—"], sfb: ["—"] };
+     out.wpm = [v.chars || state.typing.win.length ? String(live) : "—"];
+     out.session = [avg === null ? "—" : String(avg), v.peak_wpm ? String(v.peak_wpm) : "—"];
