@@ -39,7 +39,8 @@ hud: _check_yq_version
     #!/usr/bin/env bash
     set -euo pipefail
     keymap -c "{{ draw }}/config.yaml" parse -z "{{ config }}/base.keymap" |
-        yq -y '.layout = {dts_layout: "modules/boards/urchin/boards/shields/urchin/urchin-layouts.dtsi"}' >"{{ draw }}/hud-keymap.yaml"
+        yq -y '.layout = {dts_layout: "modules/boards/urchin/boards/shields/urchin/urchin-layouts.dtsi"}' |
+        python3 scripts/hud_games.py "{{ draw }}/games.yaml" >"{{ draw }}/hud-keymap.yaml"
     ZMKHUD_CONFIG="{{ draw }}/hud.yaml" nix run .#zmk-layer-hud -- import
     python3 scripts/hud_leader.py "{{ config }}/leader.dtsi" "{{ draw }}/hud.definitions.json"
 

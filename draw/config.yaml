@@ -30,6 +30,7 @@ parse_config:
     "&kp LS(TAB)": PWin
     "&kp LC(Z)": Undo
     "&kp LC(LS(Z))": Redo
+    "&kp LC(Y)": Redo
     "&kp LG(V)": Clipboard
     "&kp LA(RET)": Fullscreen
     "&kp RA(LBKT)": { "t": "«", "s": "‹" }
@@ -40,7 +41,6 @@ parse_config:
     # Cyrillic (config/cyrillic.dtsi); a letter's relative on the Second layer is in its corner.
     "&to_cyr": Cyrillic
     "&to_def": Base
-    "&cy_game": Game
     "&sl 9": 2nd
     "&cy_soft": { "t": "Ь", "s": "Ъ" }
     "&cy_sha": { "t": "Ш", "s": "Щ" }
@@ -103,6 +103,29 @@ parse_config:
     "&cy_spc": { "t": Spc, "s": Sentence }
     "&cy_magic_tap": Magic
 
+    # Games (config/games.dtsi). What the keys do in a game is in draw/games.yaml.
+    "&arms 14": Weapons
+    "&more 15": More
+    "&more 16": Build
+    "&walk": W
+    "&run": Run
+    "&type": Type
+    "&type_thumb 21 0": { "t": Enter, "h": FnRight }
+    "&type_send": Enter
+    "&type_cancel": Esc
+    "&tog 10": FPS
+    "&tog 11": RPG
+    "&tog 12": Factorio
+    "&rpg_to_fps": FPS
+    "&fact_to_fps": FPS
+    "&cy_fps": FPS
+    "&fps_to_rpg": RPG
+    "&fact_to_rpg": RPG
+    "&cy_rpg": RPG
+    "&fps_to_fact": Factorio
+    "&rpg_to_fact": Factorio
+    "&cy_fact": Factorio
+
     "&comma_morph": { "t": ",", "s": ";" }
     "&dot_morph": { "t": ".", "s": ":" }
     "&dot_spc": Sentence
@@ -161,6 +184,7 @@ parse_config:
 
     PG_UP: PgUp
     PG_DN: PgDn
+    PSCRN: Print
     INS: Ins
     HOME: Home
     END: End

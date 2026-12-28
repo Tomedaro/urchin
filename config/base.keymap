@@ -27,20 +27,24 @@
 #define FR_GLYPH 7
 #define CYR 8
 #define CYR2 9
-#define MOUSE 10
-#define NUM_WORD 11
-#define FN 12
-#define FN_R 13
-#define CYR_FN 14
-#define CYR_FN_R 15
-#define NUM 16
-#define CYR_NUM 17
-#define WORKSPACE 18
-#define SYS 19
-#define GAME 20
-#define GAME_NUM 21
-#define GAME_FN 22
-#define GAME_AUX 23
+#define FPS 10
+#define RPG 11
+#define FACT 12
+#define RPG_RUN 13
+#define FPS_MORE 14
+#define RPG_MORE 15
+#define FACT_MORE 16
+#define TYPE 17
+#define MOUSE 18
+#define NUM_WORD 19
+#define FN 20
+#define FN_R 21
+#define CYR_FN 22
+#define CYR_FN_R 23
+#define NUM 24
+#define CYR_NUM 25
+#define WORKSPACE 26
+#define SYS 27
 
 #include "guard.dtsi"
 
@@ -50,7 +54,7 @@
 // Mode aliases. These must be defined before leader.dtsi is included.
 #define TO_DEF     &to_def // Base, with the computer back on English (cyrillic.dtsi).
 #define TO_QWERTY  &to QWERTY
-#define TO_GAME    &to GAME
+#define TO_FPS     &to FPS
 
 /* Global defaults */
 
@@ -172,24 +176,6 @@ ZMK_MACRO(dot_spc, bindings = <&kp DOT &kp SPACE &sk LSHFT>; wait-ms = <0>;
 SIMPLE_MORPH(bs_del, SFT, &kp BSPC, &kp DEL)
 
 
-/* Game-oriented example behaviors.
- *
- * These are defined but not bound by default. You can use them directly on a
- * GAME_* layer, or bind a game-only combo to them in combos.dtsi.
- *
- * &game_map_inv:
- *   tap once  -> M
- *   tap twice -> I
- *
- * &game_esc_enter:
- *   tap once  -> Escape
- *   tap twice -> Enter
- */
-ZMK_TAP_DANCE(game_map_inv, bindings = <&kp M>, <&kp I>;
-              tapping-term-ms = <180>;)
-ZMK_TAP_DANCE(game_esc_enter, bindings = <&kp ESC>, <&kp RET>;
-              tapping-term-ms = <180>;)
-
 // Misc aliases.
 #define CANCEL    &kp K_CANCEL            // Cancel caps-word & auto-layers.
 #define PIN_WIN   &kp LG(LC(LS(Q)))       // Pin window across desktops.
@@ -198,6 +184,7 @@ ZMK_TAP_DANCE(game_esc_enter, bindings = <&kp ESC>, <&kp RET>;
 
 #include "french.dtsi"
 #include "cyrillic.dtsi"
+#include "games.dtsi"
 
 /* Keymap */
 
@@ -212,17 +199,17 @@ ZMK_CONDITIONAL_LAYER(cyr_num, NUM CYR, CYR_NUM)
       ZMK_LAYER(name, LT RT LM RM LB RB LH RH)
 #endif
 
-ZMK_BASE_LAYER(Base,
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp Q         &kp W         &kp F         &kp P         &kp B       ,   &kp J         &kp L         &kp U         &kp Y         &kp SQT     ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &hml LGUI A   &hml LALT R   &hml LSHFT S  &hml LCTRL T  &kp G       ,   &kp M         &hmr LCTRL N  &hmr RSHFT E  &hmr LALT I   &hmr LGUI O ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &num_hold NUM Z &kp X       &kp C         &kp D         &kp V       ,   &kp K         &kp H         &comma_morph  &dot_morph    &qexcl      ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                        &ctrl_space LCTRL 0 &extend_thumb FN TAB , &extend_thumb FN_R RET MAGIC_SHIFT
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
+// Base's keys; the games' typing layer has them too, with an Enter of its own.
+#define BASE_ROWS(ENTER_THUMB) \
+    &kp Q &kp W &kp F &kp P &kp B, &kp J &kp L &kp U &kp Y &kp SQT, \
+    &hml LGUI A &hml LALT R &hml LSHFT S &hml LCTRL T &kp G, &kp M &hmr LCTRL N &hmr RSHFT E &hmr LALT I &hmr LGUI O, \
+    &num_hold NUM Z &kp X &kp C &kp D &kp V, &kp K &kp H &comma_morph &dot_morph &qexcl, \
+    &ctrl_space LCTRL 0 &extend_thumb FN TAB, ENTER_THUMB MAGIC_SHIFT
+
+// Expands the rows into the layer's arguments.
+#define ROWS_LAYER(name, ...) ZMK_BASE_LAYER(name, __VA_ARGS__)
+
+ROWS_LAYER(Base, BASE_ROWS(&extend_thumb FN_R RET))
 
 
 ZMK_BASE_LAYER(Qwerty,
@@ -241,6 +228,8 @@ ZMK_BASE_LAYER(Qwerty,
 FRENCH_LAYERS
 
 CYRILLIC_LAYERS
+
+GAME_LAYERS
 
 ZMK_BASE_LAYER(Mouse,
     ___ ___ ___ ___ ___, ___ &kp PG_UP U_MS_U &kp PG_DN ___,
@@ -263,11 +252,10 @@ ZMK_BASE_LAYER(NumWord,
     &num_hold NUM F10 &kp F1 &kp F2 &kp F3 &kp F14, &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &kp DEL, \
     &ctrl_space LCTRL 0 &extend_thumb FN TAB, &extend_thumb FN_R RET &cancel_shift LSHFT K_CANCEL
 
-#define EXTEND_LAYER(name, ...) ZMK_BASE_LAYER(name, __VA_ARGS__)
-EXTEND_LAYER(Fn, EXTEND_ROWS(&to_cyr, &tog FRENCH))
-EXTEND_LAYER(FnRight, EXTEND_ROWS(&to_cyr, &tog FRENCH))
-EXTEND_LAYER(FnCyr, EXTEND_ROWS(TO_DEF, XXX))
-EXTEND_LAYER(FnRightCyr, EXTEND_ROWS(TO_DEF, XXX))
+ROWS_LAYER(Fn, EXTEND_ROWS(&to_cyr, &tog FRENCH))
+ROWS_LAYER(FnRight, EXTEND_ROWS(&to_cyr, &tog FRENCH))
+ROWS_LAYER(FnCyr, EXTEND_ROWS(TO_DEF, XXX))
+ROWS_LAYER(FnRightCyr, EXTEND_ROWS(TO_DEF, XXX))
 
 // Ukrainian has the slash, comma and dot on other keys.
 #define NUM_ROWS(SLASH, COMMA_KEY, DOT_KEY) \
@@ -276,8 +264,8 @@ EXTEND_LAYER(FnRightCyr, EXTEND_ROWS(TO_DEF, XXX))
     XXX &kp N1 &kp N2 &kp N3 ___, &kp EQUAL &kp N1 &kp N2 &kp N3 COMMA_KEY, \
     &kp N0 &extend_thumb FN RET, DOT_KEY &kp BSPC
 
-EXTEND_LAYER(Num, NUM_ROWS(&kp FSLH, &kp COMMA, &kp DOT))
-EXTEND_LAYER(NumCyr, NUM_ROWS(&cy_slash, &cy_comma, &cy_dot))
+ROWS_LAYER(Num, NUM_ROWS(&kp FSLH, &kp COMMA, &kp DOT))
+ROWS_LAYER(NumCyr, NUM_ROWS(&cy_slash, &cy_comma, &cy_dot))
 
 ZMK_BASE_LAYER(Workspace,
     XXX &kp LG(N7) &kp LG(N8) &kp LG(N9) XXX, XXX &kp LG(N7) &kp LG(N8) &kp LG(N9) XXX,
@@ -292,68 +280,5 @@ ZMK_BASE_LAYER(Sys,
     &guard_reset 0 0 SYS_CLEAR XXX XXX &guard_boot 0 0, XXX PIN_WIN XXX PIN_APP XXX,
     XXX XXX, XXX &kp C_MUTE
 )
-
-
-ZMK_BASE_LAYER(Game,
-// Shifted-WASD, left-hand focused. Critical game keys are plain keypresses.
-// Left thumb 1 is always Space. Left thumb 2 is immediate GAME_NUM access.
-// Unused positions are XXX so GAME does not fall through to typing layers.
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp TAB       &kp Q         &kp W         &kp E         &kp R       ,   &kp Y         &kp U         &kp I         &kp O         &kp P       ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LSHFT     &kp A         &kp S         &kp D         &kp F       ,   &kp H         &hmr LCTRL J  &hmr RSHFT K  &hmr LALT L   &hmr LGUI SEMI,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LCTRL     &kp Z         &kp X         &kp C         &kp V       ,   &kp N         &kp M         &kp COMMA     &kp DOT       &kp FSLH    ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              &kp SPACE     &mo GAME_NUM,   TO_DEF        &kp RET
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-
-ZMK_BASE_LAYER(GameNum,
-// Hold GAME_NUM thumb. Space remains Space, so jump stays deterministic.
-// Tap far-left home-row key while holding GAME_NUM to toggle GAME_FN.
-// Unused positions are XXX so this layer stays isolated.
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp F9        &kp N7        &kp N8        &kp N9        &kp T       ,   XXX           XXX           &kp UP        XXX           XXX         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &tog GAME_FN  &kp N1        &kp N2        &kp N3        &kp G       ,   XXX           &kp LEFT      &kp DOWN      &kp RIGHT     XXX         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp F5        &kp N4        &kp N5        &kp N6        &kp B       ,   XXX           XXX           XXX           XXX           XXX         ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              &kp SPACE     ___         ,   TO_DEF        &kp RET
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-
-ZMK_BASE_LAYER(GameFn,
-// Tap top-left to return to GAME; hold bottom-right for GAME_AUX.
-// Unused positions are XXX so this layer does not leak to GAME/DEF.
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &tog GAME_FN  &kp F1        &kp F2        &kp F3        &kp F4      ,   XXX           XXX           XXX           XXX           XXX         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp F5        &kp F6        &kp F7        &kp F8        &kp F9      ,   XXX           XXX           XXX           XXX           XXX         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp F10       &kp F11       &kp F12       &kp PSCRN     &mo GAME_AUX ,   XXX           XXX           XXX           XXX           XXX         ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              &kp SPACE     ___         ,   TO_DEF        &kp RET
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-
-ZMK_BASE_LAYER(GameAux,
-// Hold the bottom-right key on GAME_FN for mode switches and mute.
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp C_MUTE    XXX           XXX           XXX           XXX         ,   XXX           XXX           XXX           XXX           XXX         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    TO_DEF        TO_QWERTY     TO_GAME       XXX           XXX         ,   XXX           XXX           XXX           XXX           XXX         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    XXX           XXX           XXX           XXX           XXX         ,   XXX           XXX           XXX           XXX           XXX         ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              &kp SPACE     ___         ,   TO_DEF        &kp RET
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-
 
 /* vim: set ft=c tw=146: */

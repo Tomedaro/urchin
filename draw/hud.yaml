@@ -15,10 +15,17 @@ combo_idle_ms: 50
 hud: { dark: 1 }
 stats: { theme: false }
 
+# Rpg for a moment after each W, while a second one would run (config/games.dtsi). Not drawn.
+layers:
+  map:
+    Run: { drawer: null, label: Rpg }
+
 # What the HUD shows beyond the keys (hud/guide.js in nix/zmk-layer-hud-guide.patch): each combo
 # between its keys, a waiting leader's choices on the board, and what a held Shift changes. The
 # leader's sequences come from config/leader.dtsi, through `just hud`.
 guide:
+  # In a game a held Shift runs; the board keeps showing the game.
+  no_shift: [Fps, Weapons, Rpg, More, Factorio, Build]
   leader:
     combos: [Leader]
     # When the firmware takes S+T for the leader: COMBO_TERM_FAST, COMBO_IDLE_FAST, and the

@@ -59,6 +59,9 @@ stdenvNoCC.mkDerivation rec {
     ./zmk-layer-hud-side.patch
     # Combos between their keys, a waiting leader's choices, and what Shift changes.
     ./zmk-layer-hud-guide.patch
+    # Games: a held Shift is not looked up on layers in `no_shift`, and a layer left undrawn
+    # (the moment a second W would run) does not flicker in the banner.
+    ./zmk-layer-hud-games.patch
   ];
 
   # `start` appends keybinds to ~/.config/hypr/hyprland.lua, which Home Manager

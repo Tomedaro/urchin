@@ -1,0 +1,75 @@
+diff --git a/hud/guide.js b/hud/guide.js
+index 4a14e91..b41d62a 100644
+--- a/hud/guide.js
++++ b/hud/guide.js
+@@ -11,8 +11,9 @@
+  *                                                keyboard idle this long before, let go this soon
+  *               groups: { E: "Greek" } },        a name for the sequences behind a key
+  *     combos: { "Smart Mouse": "Mouse" },        a shorter legend for a combo
+- *     shift: { Magic: "Caps", "Ш": null } }      what Shift makes of a legend, over the drawing's
++ *     shift: { Magic: "Caps", "Ш": null },       what Shift makes of a legend, over the drawing's
+  *                                                shifted legend and a US layout; null: nothing
++ *     no_shift: ["Game"] }                       layers where a held Shift is not being looked up
+  */
+ (function (root) {
+   "use strict";
+diff --git a/hud/hud.js b/hud/hud.js
+index 34fee04..5d9eea4 100644
+--- a/hud/hud.js
++++ b/hud/hud.js
+@@ -283,7 +283,8 @@
+   // Shift by itself, held or waiting on the next key. A key typed under it is a capital: nothing
+   // to look up, until it is let go.
+   function watchShift(typed) {
+-    const m = board.mods, on = !!m.shift && !m.ctrl && !m.alt && !m.cmd;
++    const m = board.mods, quiet = ((state.data.guide || {}).no_shift || []).includes(stack()[0]);
++    const on = !!m.shift && !m.ctrl && !m.alt && !m.cmd && !quiet;
+     if (!on || (typed && !shiftShown)) { clearTimeout(shiftTimer); shiftTimer = null; }
+     if (!on) { const was = shiftShown; shiftSeen = shiftShown = false; return was; }
+     if (!shiftSeen && !typed) shiftTimer = setTimeout(() => { shiftTimer = null; shiftShown = true; render(); }, SHIFT_AFTER);
+@@ -423,14 +424,14 @@
+   function liveSummary() {
+     const ids = board.live.ids.slice().sort((a, b) => b - a);
+     const entries = ids.map(zl).filter(Boolean);
+-    const names = entries.map(z => z.name);
++    const names = entries.filter(z => z.drawer != null).map(z => z.name);   // not one the config leaves undrawn
+     if (!entries.length) return { name: layerLabel(base()), cls: "off", sub: "" };
+     // A vim layer under a held layer keeps the vim tint on the board; the banner names the top
+     // layer and, only when several are active, lists the whole set beside it.
+     const top = entries[0];
+     const vim = entries.find(z => (z.cls || "").startsWith("vim"));
+     const cls = top.cls === "momentary" && vim ? "momentary" : (top.cls || "momentary");
+-    const sub = entries.length > 1 ? names.join(" · ") : "";
++    const sub = names.length > 1 ? names.join(" · ") : "";
+     return { name: top.label, cls, sub };
+   }
+ 
+diff --git a/hud/tests/guide_test.js b/hud/tests/guide_test.js
+index c4af869..9ed49c6 100644
+--- a/hud/tests/guide_test.js
++++ b/hud/tests/guide_test.js
+@@ -127,6 +127,24 @@ function page(data = DATA) {
+   flags({}); flags({ shift: true, ctrl: true }); g.wait(1000);
+   check("nor does Shift with another modifier", g.view() === null);
+ }
++{ // A layer where a held Shift is not being looked up, and one the config leaves undrawn above it.
++  const rows = name => DATA.layers.Base.map(k => (name === "Walk" ? { tap: "", hold: "", shifted: "", type: "trans" } : k));
++  const zl = (id, name, drawer, label = name) => ({ id, name, drawer, label, cls: id ? "momentary" : "off" });
++  const g = page(Object.assign({}, DATA, {
++    layer_order: ["Base", "Game", "More", "Walk"], layers: { Base: DATA.layers.Base, Game: rows("Game"), More: rows("More"), Walk: rows("Walk") },
++    zmk_layers: { 0: zl(0, "Base", "Base"), 1: zl(1, "Game", "Game"), 2: zl(2, "More", "More"), 3: zl(3, "Walk", null, "Game") },
++    guide: Object.assign({}, DATA.guide, { no_shift: ["Game"] }) }));
++  const shift = on => { g.p.hud.key({ type: "flagsChanged", flags: on ? { shift: true } : {} }); g.wait(1000); };
++  const sub = () => g.p.document.getElementById("layerSub").textContent;
++  g.p.hud.setLayers([1]); shift(true);
++  check("a held Shift leaves a game's keys on the board", g.view() === null);
++  shift(false); g.p.hud.setLayers([]); shift(true);
++  check("elsewhere it is still looked up", g.view() === "shift");
++  shift(false); g.p.hud.setLayers([1, 3]);
++  check("an undrawn layer does not show in the banner", g.banner() === "Game" && sub() === "", g.banner() + "|" + sub());
++  g.p.hud.setLayers([1, 2]);
++  check("a drawn one does", sub() === "More · Game", sub());
++}
+ { // A config that asks for none of it.
+   const g = page(Object.assign({}, DATA, { guide: null }));
+   g.chord([S, T]);

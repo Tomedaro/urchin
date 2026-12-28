@@ -15,12 +15,13 @@
 
 // The layers these are on: all typing, or those typed on an English layout. The symbols that
 // Ukrainian has elsewhere are in cyrillic.dtsi.
-#define TYPING DEF QWERTY FRENCH CYR
-#define ENGLISH DEF QWERTY FRENCH
+#define TYPING DEF QWERTY FRENCH CYR TYPE
+#define ENGLISH DEF QWERTY FRENCH TYPE
 
 /* Horizontal combos - left hand */
-ZMK_COMBO(esc,   &kp ESC,      LT3 LT2,     TYPING, COMBO_TERM_FAST, COMBO_IDLE_FAST)
-ZMK_COMBO(enter, &kp RET,      LT2 LT1,     TYPING, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+// On TYPE these two also end the typing (games.dtsi).
+ZMK_COMBO(esc,   &kp ESC,      LT3 LT2,     DEF QWERTY FRENCH CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(enter, &kp RET,      LT2 LT1,     DEF QWERTY FRENCH CYR, COMBO_TERM_FAST, COMBO_IDLE_FAST)
 ZMK_COMBO(fullscr, &kp LA(RET), LT3 LT2 LT1, TYPING, COMBO_TERM_SLOW, COMBO_IDLE_FAST) // The desktop's fullscreen toggle.
 
 // Combos overlapping HRMs are set up as hold-taps themselves to allow for instantaneous
@@ -48,8 +49,6 @@ ZMK_COMBO(raquo, &kp RA(RBKT), RT2 RT3,     ENGLISH, COMBO_TERM_FAST, COMBO_IDLE
 
 ZMK_COMBO(lpar,  &lpar_lt,     RM1 RM2,     ENGLISH, COMBO_TERM_FAST, COMBO_IDLE_FAST, RS(LCTRL),    KEYS_L)
 ZMK_COMBO(rpar,  &rpar_gt,     RM2 RM3,     ENGLISH, COMBO_TERM_FAST, COMBO_IDLE_FAST, RS(LALT),     KEYS_L)
-// A toggle over the typing layer in use: the same keys leave Game and return to it.
-ZMK_COMBO(game,  &tog GAME,    RM1 RM2 RM3, DEF QWERTY GAME, COMBO_TERM_SLOW, COMBO_IDLE_FAST)
 
 ZMK_COMBO(lbkt,  &kp LBKT,     RB1 RB2,     ENGLISH, COMBO_TERM_FAST, COMBO_IDLE_FAST)
 ZMK_COMBO(rbkt,  &kp RBKT,     RB2 RB3,     ENGLISH, COMBO_TERM_FAST, COMBO_IDLE_FAST)
@@ -74,27 +73,3 @@ ZMK_COMBO(dash,  &kp RA(MINUS), RM0 RB0,    ENGLISH, COMBO_TERM_SLOW, COMBO_IDLE
 ZMK_COMBO(minus, &kp MINUS,    RM1 RB1,     TYPING, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
 ZMK_COMBO(fslh,  &kp FSLH,     RM2 RB2,     ENGLISH, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
 ZMK_COMBO(ellip, &kp RA(LS(FSLH)), RM3 RB3, TYPING, COMBO_TERM_SLOW, COMBO_IDLE_SLOW) // …
-
-/* Game combo examples, disabled by default.
- *
- * These are intentionally commented out. After you test the plain GAME layers,
- * uncomment or adapt a few of these. Avoid combos on W/A/S/D/Space/Shift/Ctrl.
- *
- * Shifted-WASD GAME positions:
- *   LT4=Tab,   LT3=Q, LT2=W, LT1=E, LT0=R
- *   LM4=Shift, LM3=A, LM2=S, LM1=D, LM0=F
- *   LB4=Ctrl,  LB3=Z, LB2=X, LB1=C, LB0=V
- *
- * Example: Q+E -> R/reload/ability.
- * ZMK_COMBO(game_qe_reload, &kp R, LT3 LT1, GAME, 35, 100)
- *
- * Example: Z+X calls the tap-dance defined in base.keymap.
- *   one combo tap  -> M
- *   two combo taps -> I
- * ZMK_COMBO(game_zx_map_inv, &game_map_inv, LB3 LB2, GAME, 45, 100)
- *
- * Example: Tab+Shift+Ctrl exits game mode.
- * Make this awkward on purpose so it is hard to hit accidentally.
- * ZMK_COMBO(game_panic_def, TO_DEF, LT4 LM4 LB4, GAME GAME_NUM GAME_FN GAME_AUX, 60, 100)
- */
-

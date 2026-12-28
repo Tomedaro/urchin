@@ -21,7 +21,8 @@ tested on the keyboard before relying on it.
 | Num | Hold `Z` for mirrored number pads and operators. |
 | Workspace | Hold `Z` and the left inner thumb for Super+digits. |
 | Sys | Hold both inner thumbs for Bluetooth, media and maintenance. |
-| Game / GameNum / GameFn / GameAux | Left-hand gaming, numbers, latched function keys and mode switching. |
+| Fps, Rpg, Factorio | Three game profiles, each with a layer of numbers: Weapons, More and Build. See [Games](#games). |
+| Type | Base's keys inside a game. |
 
 On typing layers, the left outer thumb is Space/Ctrl, the left inner thumb
 Tab/Extend, the right inner thumb Enter/Extend, and the right outer thumb
@@ -42,20 +43,6 @@ release is based on delivered key and layer events; behavior at the timing
 boundary has not been validated on the wireless split. Do not use reset,
 Bluetooth clear or bootloader casually.
 
-The `N`+`E`+`I` positions together turn Game on from Base or Qwerty, and off
-again, back to the layer it was turned on from. In Game, hold the inner left
-thumb for GameNum. Tap its far-left home-row key to
-toggle GameFn; tap GameFn's far-left top key to turn it off. On GameFn, hold the `V`
-position for GameAux: its first three home-row keys select Base, Qwerty or
-Game, and its far-left top key mutes. The right inner thumb switches to Base
-for typing; it does not open a game's chat. The right outer thumb sends Enter.
-Game-specific chat shortcuts and the round trip require testing.
-
-The right half matches Qwerty: `Y U I O P`, `H J K L ;`, `N M , . /`.
-Holding `J`, `K`, `L` or `;` activates Ctrl, Shift, Alt or GUI, respectively.
-The shifted left-hand game layout leaves `T`, `G` and `B` on GameNum instead.
-On GameNum, `I`, `J`, `K`, and `L` positions send Up, Left, Down, and Right.
-
 French mode uses EurKEY (`eu`) on the host and is intended for the Base
 Colemak layout. Hold either inner thumb for Extend, tap the physical `G`
 position, then release the thumb to toggle French mode. For example, hold the
@@ -69,6 +56,27 @@ the host's fullscreen toggle. Super+number workspace actions and desktop
 shortcuts also depend on host bindings.
 See the keymap source for all bindings and combo layer scopes.
 
+## Games
+
+Three profiles for the left hand, with the right one on the mouse, in [`config/games.dtsi`](config/games.dtsi). Three fingers of the right hand switch: `L`+`U`+`Y` Rpg, `N`+`E`+`I` Fps, `H`+`,`+`.` Factorio. The same keys return to the typing layer in use; another row's go straight to that profile.
+
+`W A S D` sit one column to the right of a typist's, so that the pinky has Shift. The eight keys around them work alike in every profile:
+
+| Press | `Q` | `E` | `R` | `F` | `V` | `C` | `X` | `Z` |
+|---|---|---|---|---|---|---|---|---|
+| Alone | `Q` | `E` | `R` | `F` | `V` | `C` | `X` | `Z` |
+| With More, but for Factorio | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+
+Two neighbours pressed together give the letter between them: `E`+`R` H, `R`+`F` T, `F`+`V` G, `V`+`C` B, `C`+`X` M, `X`+`Z` I. With one key left out: `Q`+`E` Esc, `Z`+`C` Enter, `X`+`V` F5 in Rpg and P in Factorio.
+
+- **More** is the left inner thumb, held, or tapped before one key. Tapped again it still waits for that key. With it the right hand has F1 to F12, and Ctrl is Alt.
+- **Fps** has Shift on that thumb, for a dash, and its numbers under the pinky at home. `G` is on the `Z` key and `Z` between `F` and `V`. `Q` and `E` are in no pair, so that they never wait. With the pinky, Tab is Esc.
+- **Rpg**: press `W` twice and hold it to run (Shift+`W`).
+- **Factorio**: More has the number pad of Num, 1 to 9 under three fingers and 0 on Space, as building needs no steering. The inner column, `B` `G` `V` on Base, has Alt+`D`, Alt+`U` and Alt+`B` to deconstruct, upgrade and make a blueprint. Tab is Ctrl+`Y`, redo.
+- **Type**, the right inner thumb, brings Base's keys for a name or a search. Enter or Esc sends or cancels and returns to the game. Pressed twice, the thumb leaves the games.
+
+`W A S D`, Space, Shift, Ctrl and Tab are in no combo and wait for nothing; a key that is in a pair waits up to 30 ms. The live HUD prints what the keys do in Doom Eternal, The Witcher 3 and Factorio, from [`draw/games.yaml`](draw/games.yaml).
+
 ## Cyrillic
 
 One set of letters for Ukrainian and Russian, in [`config/cyrillic.dtsi`](config/cyrillic.dtsi). The computer stays on the standard Ukrainian layout and the firmware holds the arrangement, so other keyboards on the same computer are unaffected:
@@ -79,7 +87,7 @@ One set of letters for Ukrainian and Russian, in [`config/cyrillic.dtsi`](config
 Ы Х Ч Д В   К Ж , . ?
 ```
 
-`G`+`V`, then a letter, gives its relative: `Ь`→`Ъ`, `Ш`→`Щ`, `Й`→`'`, `У`→`Ю`, `І`→`Ї`, `А`→`Э`, `Г`→`Ґ`, `Е`→`Є`, `О`→`Ё`, `Ч`→`Ц`, `В`→`Ф`. Punctuation and the symbol combos stay where they are in English. With Ctrl, Alt or Super held the keys are the English ones, so Ctrl+`C` still copies. Leader is English only, and turning Game on returns to English.
+`G`+`V`, then a letter, gives its relative: `Ь`→`Ъ`, `Ш`→`Щ`, `Й`→`'`, `У`→`Ю`, `І`→`Ї`, `А`→`Э`, `Г`→`Ґ`, `Е`→`Є`, `О`→`Ё`, `Ч`→`Ц`, `В`→`Ф`. Punctuation and the symbol combos stay where they are in English. With Ctrl, Alt or Super held the keys are the English ones, so Ctrl+`C` still copies. Leader is English only, and turning a game profile on returns to English.
 
 Hold either inner thumb and tap `B` to switch. The keyboard changes its letters and tells the computer which layout they need: **F13 selects Ukrainian, F15 English**. As each key names a layout, switching once more always brings the two back together. Standard Ukrainian has no `@`, `#`, `^`, `&` or backtick; for those the firmware selects English, types the symbol and selects Ukrainian again.
 

@@ -1,0 +1,140 @@
+/* Games: three profiles on one system, for the left hand while the right one has the mouse.
+ *
+ * W A S D sit one column to the right of a typist's, so that the pinky has Shift. Around them are
+ * eight keys, clockwise from Q: Q E R F V C X Z. Every profile uses these the same way:
+ *
+ *   alone                             their letter
+ *   with MORE (FPS: with the pinky)   1 to 8, clockwise; in Factorio a number pad instead
+ *   two neighbours pressed together   the letter between them: E+R H, R+F T, F+V G, V+C B, C+X M, X+Z I
+ *
+ * No combo and no timing is ever on a movement key, Space, Shift or Ctrl, so those never wait. The
+ * other letters, and the F-keys with MORE, are on the right hand.
+ */
+
+/* MORE is one-shot: hold it for a while, or tap it and press one key. Shift goes first or with MORE
+ * held, as it would be that one key. */
+ZMK_STICKY_KEY(more, bindings = <&mo>; release-after-ms = <1000>; quick-release;)
+// The pinky's in FPS. It waits less, so that a tap by mistake is soon forgotten.
+ZMK_STICKY_KEY(arms, bindings = <&mo>; release-after-ms = <500>; quick-release;)
+
+/* Press W twice and hold it to run: the second press brings Shift. The first is a plain W that does
+ * not wait to see whether a second one comes. */
+ZMK_STICKY_KEY(again, bindings = <&mo>; release-after-ms = <220>; quick-release;)
+ZMK_MACRO(walk, wait-ms = <0>; tap-ms = <0>;
+          bindings = <&macro_press &kp W>, <&macro_pause_for_release>, <&macro_release &kp W>,
+                     <&macro_tap &again RPG_RUN>;)
+ZMK_MACRO(run, wait-ms = <0>; tap-ms = <0>;
+          bindings = <&macro_press &kp LSHFT &kp W>, <&macro_pause_for_release>,
+                     <&macro_release &kp W &kp LSHFT>;)
+
+/* Typing in a game: the right inner thumb brings Base's keys, and Enter or Esc sends or cancels and
+ * returns to the game. Pressed twice, the thumb leaves the games for Base. */
+ZMK_TAP_DANCE(type, bindings = <&tog TYPE>, <TO_DEF>; tapping-term-ms = <200>;)
+ZMK_MACRO(type_send,   bindings = <&kp RET &tog TYPE>; wait-ms = <0>; tap-ms = <5>;)
+ZMK_MACRO(type_cancel, bindings = <&kp ESC &tog TYPE>; wait-ms = <0>; tap-ms = <5>;)
+ZMK_HOLD_TAP(type_thumb, bindings = <&mo>, <&type_send>; flavor = "balanced";
+             tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
+ZMK_COMBO(type_esc,   &type_cancel, LT3 LT2, TYPE, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(type_enter, &type_send,   LT2 LT1, TYPE, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+
+/* Switching: three fingers of the right hand, a row for each profile. The same keys return to the
+ * typing layer in use, another row's go straight to that profile. */
+#define SWAP(NAME, FROM, TO)                                                                       \
+  ZMK_MACRO(NAME, bindings = <&tog FROM &tog TO>; wait-ms = <0>; tap-ms = <0>;)
+SWAP(fps_to_rpg,  FPS,  RPG)
+SWAP(fps_to_fact, FPS,  FACT)
+SWAP(rpg_to_fps,  RPG,  FPS)
+SWAP(rpg_to_fact, RPG,  FACT)
+SWAP(fact_to_fps, FACT, FPS)
+SWAP(fact_to_rpg, FACT, RPG)
+ZMK_MACRO(cy_fps,   bindings = <IN_ENGLISH &to FPS>;  wait-ms = <0>; tap-ms = <5>;)
+ZMK_MACRO(cy_rpg,   bindings = <IN_ENGLISH &to RPG>;  wait-ms = <0>; tap-ms = <5>;)
+ZMK_MACRO(cy_fact,  bindings = <IN_ENGLISH &to FACT>; wait-ms = <0>; tap-ms = <5>;)
+
+#define PROFILE_COMBO(NAME, BINDING, POS, LAYERS)                                                 \
+  ZMK_COMBO(NAME, BINDING, POS, LAYERS, COMBO_TERM_SLOW, COMBO_IDLE_FAST)
+
+// RPG while it waits for a second W; combos look at the highest layer only.
+#define RPG_ANY RPG RPG_RUN
+
+PROFILE_COMBO(rpg,        &tog RPG,  RT1 RT2 RT3, DEF QWERTY RPG_ANY)
+PROFILE_COMBO(rpg_fps,    &fps_to_rpg,  RT1 RT2 RT3, FPS)
+PROFILE_COMBO(rpg_fact,   &fact_to_rpg, RT1 RT2 RT3, FACT)
+PROFILE_COMBO(rpg_cyr,    &cy_rpg,   RT1 RT2 RT3, CYR)
+PROFILE_COMBO(fps,        &tog FPS,  RM1 RM2 RM3, DEF QWERTY FPS)
+PROFILE_COMBO(fps_rpg,    &rpg_to_fps,  RM1 RM2 RM3, RPG_ANY)
+PROFILE_COMBO(fps_fact,   &fact_to_fps, RM1 RM2 RM3, FACT)
+PROFILE_COMBO(fps_cyr,    &cy_fps,   RM1 RM2 RM3, CYR)
+PROFILE_COMBO(fact,       &tog FACT, RB1 RB2 RB3, DEF QWERTY FACT)
+PROFILE_COMBO(fact_fps,   &fps_to_fact, RB1 RB2 RB3, FPS)
+PROFILE_COMBO(fact_rpg,   &rpg_to_fact, RB1 RB2 RB3, RPG_ANY)
+PROFILE_COMBO(fact_cyr,   &cy_fact,  RB1 RB2 RB3, CYR)
+
+/* The letters between the keys. FPS has G on a key of its own, for grenades, and so Z between. It
+ * goes without the pairs on Q and E, whose weapon switch and melee should not wait. */
+#define GAME_COMBO(NAME, KEY, POS, LAYERS)                                                        \
+  ZMK_COMBO(NAME, &kp KEY, POS, LAYERS, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
+
+GAME_COMBO(g_t,     T,   LT0 LM0, FPS RPG_ANY FACT)
+GAME_COMBO(g_b,     B,   LB1 LB0, FPS RPG_ANY FACT)
+GAME_COMBO(g_m,     M,   LB2 LB1, FPS RPG_ANY FACT)
+GAME_COMBO(g_i,     I,   LB3 LB2, FPS RPG_ANY FACT)
+GAME_COMBO(g_g,     G,   LM0 LB0, RPG_ANY FACT)
+GAME_COMBO(g_z,     Z,   LM0 LB0, FPS)
+GAME_COMBO(g_h,     H,   LT1 LT0, RPG_ANY FACT)
+// One key left out between the two.
+GAME_COMBO(g_esc,   ESC, LT3 LT1, RPG_ANY FACT)
+GAME_COMBO(g_enter, RET, LB3 LB1, FPS RPG_ANY FACT)
+GAME_COMBO(g_save,  F5,  LB2 LB0, RPG_ANY)
+GAME_COMBO(g_prod,  P,   LB2 LB0, FACT)
+
+/* Layers */
+
+#define GAME_RT &kp Y &kp U &kp I &kp O &kp P
+#define GAME_RM &kp H &kp J &kp K &kp L &kp SEMI
+#define GAME_RB &kp N &kp M &kp COMMA &kp DOT &kp FSLH
+#define MORE_RT &kp F1 &kp F2 &kp F3 &kp F4 &kp F5
+#define MORE_RM &kp F6 &kp F7 &kp F8 &kp F9 &kp F10
+#define MORE_RB &kp F11 &kp F12 &kp PSCRN &kp C_MUTE XXX
+
+// Expand after the Cyrillic ones, so that the layer IDs match the definitions.
+#define GAME_LAYERS                                                                               \
+  ZMK_BASE_LAYER(Fps,                                                                             \
+    &kp TAB        &kp Q &kp W &kp E &kp R, GAME_RT,                                              \
+    &arms FPS_MORE &kp A &kp S &kp D &kp F, GAME_RM,                                              \
+    &kp LCTRL      &kp G &kp X &kp C &kp V, GAME_RB,                                              \
+    &kp SPACE &kp LSHFT, &type &kp RET)                                                           \
+  ZMK_BASE_LAYER(Rpg,                                                                             \
+    &kp TAB        &kp Q &walk &kp E &kp R, GAME_RT,                                              \
+    &kp LSHFT      &kp A &kp S &kp D &kp F, GAME_RM,                                              \
+    &kp LCTRL      &kp Z &kp X &kp C &kp V, GAME_RB,                                              \
+    &kp SPACE &more RPG_MORE, &type &kp RET)                                                      \
+  ZMK_BASE_LAYER(Factorio,                                                                        \
+    &kp TAB        &kp Q &kp W &kp E &kp R, GAME_RT,                                              \
+    &kp LSHFT      &kp A &kp S &kp D &kp F, GAME_RM,                                              \
+    &kp LCTRL      &kp Z &kp X &kp C &kp V, GAME_RB,                                              \
+    &kp SPACE &more FACT_MORE, &type &kp RET)                                                     \
+  ZMK_BASE_LAYER(Run,                                                                             \
+    ___ ___ &run ___ ___, ___ ___ ___ ___ ___,                                                    \
+    ___ ___ ___ ___ ___,  ___ ___ ___ ___ ___,                                                    \
+    ___ ___ ___ ___ ___,  ___ ___ ___ ___ ___,                                                    \
+    ___ ___, ___ ___)                                                                             \
+  /* These cover a key only for something the left hand cannot reach otherwise. W A S D, Space, Shift\
+     and the layer's own key stay, so that a jump or a second tap to be sure do what they say. */ \
+  ZMK_BASE_LAYER(Weapons,                                                                         \
+    &kp ESC   &kp N1 ___    &kp N2 &kp N3, MORE_RT,                                               \
+    ___       ___    ___    ___    &kp N4, MORE_RM,                                               \
+    ___       &kp N8 &kp N7 &kp N6 &kp N5, MORE_RB,                                               \
+    ___ ___, ___ ___)                                                                             \
+  ZMK_BASE_LAYER(More,                                                                            \
+    ___       &kp N1 ___    &kp N2 &kp N3, MORE_RT,                                               \
+    ___       ___    ___    ___    &kp N4, MORE_RM,                                               \
+    &kp LALT  &kp N8 &kp N7 &kp N6 &kp N5, MORE_RB,                                               \
+    ___ ___, ___ ___)                                                                             \
+  /* The quickbar has ten slots, and for building one stands still: Num's pad, over W A S D. */   \
+  ZMK_BASE_LAYER(Build,                                                                           \
+    &kp LC(Y) &kp N7 &kp N8 &kp N9 &kp LA(D), MORE_RT,                                            \
+    ___       &kp N4 &kp N5 &kp N6 &kp LA(U), MORE_RM,                                            \
+    &kp LALT  &kp N1 &kp N2 &kp N3 &kp LA(B), MORE_RB,                                            \
+    &kp N0 ___, ___ ___)                                                                          \
+  ROWS_LAYER(Type, BASE_ROWS(&type_thumb FN_R 0))

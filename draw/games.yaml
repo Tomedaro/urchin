@@ -1,0 +1,71 @@
+# What the keys do in the games, for the live HUD: it prints these under the letters. `just hud`
+# adds them (scripts/hud_games.py). By layer and by the legend the key is drawn with.
+
+# Doom Eternal's default keys, but for four weapons to assign in its settings, so that the quick
+# swaps use different fingers: 1 ballista, 2 super shotgun, 5 heavy cannon, 6 shotgun.
+Fps:
+  Q: Last gun
+  E: Melee
+  R: Flame
+  F: Mod
+  G: Grenade
+  C: Chainsaw
+  V: Crucible
+  Ctrl: Launcher
+  Spc: Jump
+  Shift: Dash
+Weapons:
+  1: Ballista
+  2: Super SG
+  3: Plasma
+  4: Rockets
+  5: Cannon
+  6: Shotgun
+  7: Chaingun
+  8: BFG
+
+# The Witcher 3's default keys.
+Rpg:
+  Q: Sign
+  E: Use
+  R: Potion 1
+  F: Potion 2
+  Z: Lock on
+  X: Horse
+  C: Sheathe
+  V: Quest
+  Spc: Jump
+  Shift: Sprint
+  I: Inventory
+  M: Map
+  K: Character
+  J: Quests
+  N: Meditate
+More:
+  1: Steel
+  2: Silver
+  3: Aard
+  4: Yrden
+  5: Igni
+  6: Quen
+  7: Axii
+
+# Factorio's default keys. The numbers are the quickbar.
+Factorio:
+  Q: Pick
+  E: Inventory
+  R: Rotate
+  F: Pick up
+  Z: Drop
+  X: Next bar
+  C: Weapon
+  V: Flip
+  H: Flip
+  M: Map
+  P: Production
+  Spc: Shoot
+Build:
+  Alt+B: Blueprint
+  Alt+U: Upgrade
+  Alt+D: Remove
+  Alt: Details
