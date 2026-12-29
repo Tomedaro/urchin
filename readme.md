@@ -22,6 +22,7 @@ tested on the keyboard before relying on it.
 | Workspace | Hold `Z` and the left inner thumb for Super+digits. |
 | Sys | Hold both inner thumbs for Bluetooth, media and maintenance. |
 | Fps, Rpg, Factorio | Three game profiles, each with a layer of numbers: Weapons, More and Build. See [Games](#games). |
+| Arrows | A game profile with arrow keys, and MoreArrows with its numbers; Leader, then `R`. |
 | Type | Base's keys inside a game. |
 
 On typing layers, the left outer thumb is Space/Ctrl, the left inner thumb
@@ -73,6 +74,7 @@ Two neighbours pressed together give the letter between them: `E`+`R` H, `R`+`F`
 - **Fps** has Shift on that thumb, for a dash, and its numbers under the pinky at home. `G` is on the `Z` key and `Z` between `F` and `V`. `Q` and `E` are in no pair, so that they never wait. With the pinky, Tab is Esc.
 - **Rpg**: press `W` twice and hold it to run (Shift+`W`).
 - **Factorio**: More has the number pad of Num, 1 to 9 under three fingers and 0 on Space, as building needs no steering. The inner column, `B` `G` `V` on Base, has Alt+`D`, Alt+`U` and Alt+`B` to deconstruct, upgrade and make a blueprint. Tab is Ctrl+`Y`, redo.
+- **Arrows** (Leader, then `R`) is for games that want arrow keys. They are under the right hand where Fn has them, on Base's `U` `N` `E` `I`, with `T` `G` `B` `H` `I` `M` and Esc around them; the left hand keeps `W A S D`. With More `W A S D` are arrows too, for when the right hand has the mouse. No key is in a combo, so none waits. That includes the three-finger switches: Type twice leaves.
 - **Type**, the right inner thumb, brings Base's keys for a name or a search. Enter or Esc sends or cancels and returns to the game. Pressed twice, the thumb leaves the games.
 
 `W A S D`, Space, Shift, Ctrl and Tab are in no combo and wait for nothing; a key that is in a pair waits up to 30 ms. The live HUD prints what the keys do in Doom Eternal, The Witcher 3 and Factorio, from [`draw/games.yaml`](draw/games.yaml).

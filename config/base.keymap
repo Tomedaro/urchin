@@ -30,21 +30,23 @@
 #define FPS 10
 #define RPG 11
 #define FACT 12
-#define RPG_RUN 13
-#define FPS_MORE 14
-#define RPG_MORE 15
-#define FACT_MORE 16
-#define TYPE 17
-#define MOUSE 18
-#define NUM_WORD 19
-#define FN 20
-#define FN_R 21
-#define CYR_FN 22
-#define CYR_FN_R 23
-#define NUM 24
-#define CYR_NUM 25
-#define WORKSPACE 26
-#define SYS 27
+#define ARROWS 13
+#define RPG_RUN 14
+#define FPS_MORE 15
+#define RPG_MORE 16
+#define FACT_MORE 17
+#define ARROWS_MORE 18
+#define TYPE 19
+#define MOUSE 20
+#define NUM_WORD 21
+#define FN 22
+#define FN_R 23
+#define CYR_FN 24
+#define CYR_FN_R 25
+#define NUM 26
+#define CYR_NUM 27
+#define WORKSPACE 28
+#define SYS 29
 
 #include "guard.dtsi"
 
@@ -55,6 +57,7 @@
 #define TO_DEF     &to_def // Base, with the computer back on English (cyrillic.dtsi).
 #define TO_QWERTY  &to QWERTY
 #define TO_FPS     &to FPS
+#define TO_ARROWS  &to ARROWS
 
 /* Global defaults */
 
@@ -172,7 +175,7 @@ SIMPLE_MORPH(spc_morph, SFT, &kp SPACE, &dot_spc)
 ZMK_MACRO(dot_spc, bindings = <&kp DOT &kp SPACE &sk LSHFT>; wait-ms = <0>;
           tap-ms = <5>;)
 
-// Tap: backspace | Shift + tap: delete.
+// Backspace | Shift: delete. Both repeat while held.
 SIMPLE_MORPH(bs_del, SFT, &kp BSPC, &kp DEL)
 
 

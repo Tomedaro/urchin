@@ -103,6 +103,7 @@ ZMK_LEADER_SEQUENCE(ble,        &out OUT_BLE,   B L E)  // BLE
 ZMK_LEADER_SEQUENCE(mode_def,    TO_DEF,     C)  // Base
 ZMK_LEADER_SEQUENCE(mode_qwerty, TO_QWERTY,  Q)  // Qwerty
 ZMK_LEADER_SEQUENCE(mode_fps,    TO_FPS,     G)  // FPS
+ZMK_LEADER_SEQUENCE(mode_arrows, TO_ARROWS,  R)  // Arrows
 ZMK_LEADER_SEQUENCE(mouse,      &smart_mouse, M)  // Mouse
 ZMK_LEADER_SEQUENCE(num_word,    &num_word NUM_WORD, N)  // Numbers
 

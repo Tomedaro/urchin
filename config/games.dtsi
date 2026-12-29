@@ -1,4 +1,5 @@
-/* Games: three profiles on one system, for the left hand while the right one has the mouse.
+/* Games: three profiles on one system, for the left hand while the right one has the mouse, and
+ * Arrows, for games that want arrow keys.
  *
  * W A S D sit one column to the right of a typist's, so that the pinky has Shift. Around them are
  * eight keys, clockwise from Q: Q E R F V C X Z. Every profile uses these the same way:
@@ -9,6 +10,10 @@
  *
  * No combo and no timing is ever on a movement key, Space, Shift or Ctrl, so those never wait. The
  * other letters, and the F-keys with MORE, are on the right hand.
+ *
+ * Arrows has the arrows under the right hand, where Fn has them, and with MORE on W A S D as well. It
+ * is in no combo at all, so that no key waits: the three-finger switches would be on its arrows. The
+ * leader brings it, and TYPE twice leaves it. The letters between the keys are around the arrows.
  */
 
 /* MORE is one-shot: hold it for a while, or tap it and press one key. Shift goes first or with MORE
@@ -114,6 +119,11 @@ GAME_COMBO(g_prod,  P,   LB2 LB0, FACT)
     &kp LSHFT      &kp A &kp S &kp D &kp F, GAME_RM,                                              \
     &kp LCTRL      &kp Z &kp X &kp C &kp V, GAME_RB,                                              \
     &kp SPACE &more FACT_MORE, &type &kp RET)                                                     \
+  ZMK_BASE_LAYER(Arrows,                                                                          \
+    &kp TAB        &kp Q &kp W &kp E &kp R, &kp T &kp I    &kp UP   &kp O     &kp ESC,            \
+    &kp LSHFT      &kp A &kp S &kp D &kp F, &kp G &kp LEFT &kp DOWN &kp RIGHT &kp H,              \
+    &kp LCTRL      &kp Z &kp X &kp C &kp V, &kp B &kp M    &kp N    &kp P     &kp L,              \
+    &kp SPACE &more ARROWS_MORE, &type &kp RET)                                                   \
   ZMK_BASE_LAYER(Run,                                                                             \
     ___ ___ &run ___ ___, ___ ___ ___ ___ ___,                                                    \
     ___ ___ ___ ___ ___,  ___ ___ ___ ___ ___,                                                    \
@@ -137,4 +147,9 @@ GAME_COMBO(g_prod,  P,   LB2 LB0, FACT)
     ___       &kp N4 &kp N5 &kp N6 &kp LA(U), MORE_RM,                                            \
     &kp LALT  &kp N1 &kp N2 &kp N3 &kp LA(B), MORE_RB,                                            \
     &kp N0 ___, ___ ___)                                                                          \
+  ZMK_BASE_LAYER(MoreArrows,                                                                      \
+    ___       &kp N1   &kp UP   &kp N2    &kp N3, &kp F1 &kp F2 ___    &kp F3  &kp F4,            \
+    ___       &kp LEFT &kp DOWN &kp RIGHT &kp N4, &kp F5 ___    ___    ___     &kp F6,            \
+    &kp LALT  &kp N8   &kp N7   &kp N6    &kp N5, &kp F7 &kp F8 &kp F9 &kp F10 &kp F12,           \
+    ___ ___, ___ ___)                                                                             \
   ROWS_LAYER(Type, BASE_ROWS(&type_thumb FN_R 0))
