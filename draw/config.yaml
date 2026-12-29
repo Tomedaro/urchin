@@ -104,14 +104,13 @@ parse_config:
     "&cy_magic_tap": Magic
 
     # Games (config/games.dtsi). What the keys do in a game is in draw/games.yaml.
-    "&arms 15": Weapons
-    "&more 16": More
-    "&more 17": Build
-    "&more 18": More
+    "&arms 14": Weapons
+    "&more 15": More
+    "&more 16": Build
     "&walk": W
     "&run": Run
     "&type": Type
-    "&type_thumb 23 0": { "t": Enter, "h": FnRight }
+    "&type_thumb 21 0": { "t": Enter, "h": FnRight }
     "&type_send": Enter
     "&type_cancel": Esc
     "&tog 10": FPS
