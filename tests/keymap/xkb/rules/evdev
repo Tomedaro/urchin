@@ -1,0 +1,4 @@
+! option = symbols
+  urchin:layout = +urchin(layout)
+
+! include %S/evdev

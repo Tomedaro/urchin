@@ -27,6 +27,14 @@ clean-all: clean
 clean-nix:
     nix-collect-garbage --delete-old
 
+# Run every test: the scripts, facts written twice, and typing on the simulated keyboard.
+check: type
+    python3 -B -m unittest discover -s tests
+
+# Type the test cases on the simulated keyboard, or only those with WORDS in their name.
+type *words:
+    python3 -B tests/keymap/run.py {{ words }}
+
 # Parse and draw every layer using the Urchin module's physical geometry.
 draw:
     #!/usr/bin/env bash

@@ -32,6 +32,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@ab739621df7a23f52766f9ccc97f38da6b7af14f # v31.10.5
+      - name: Build the HUD and run its tests
+        run: nix build --no-link --print-build-logs .#zmk-layer-hud
       - name: Set up build environment
         run: nix develop --command just init
       - name: Build all firmware targets

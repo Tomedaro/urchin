@@ -38,6 +38,8 @@
         dts-format = pkgs.callPackage ./nix/dts-format.nix {
           dts-linter = dts-linter.packages.${system}.dev;
         };
+        # Turns the simulated keyboard's keys into text (tests/keymap).
+        keymap_tests = pkgs.python3.withPackages (ps: [ps.xkbcommon]);
       in {
         default = pkgs.mkShellNoCC {
           packages =
@@ -67,7 +69,10 @@
             ];
 
           env = {
-            PYTHONPATH = "${zephyr.pythonEnv}/${zephyr.pythonEnv.sitePackages}";
+            PYTHONPATH = pkgs.lib.concatStringsSep ":" [
+              "${zephyr.pythonEnv}/${zephyr.pythonEnv.sitePackages}"
+              "${keymap_tests}/${pkgs.python3.sitePackages}"
+            ];
           };
 
           shellHook = ''

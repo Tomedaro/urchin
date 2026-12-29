@@ -103,10 +103,21 @@ just list                 # board, shield, snippet and artifact name
 just build all            # all targets in build.yaml
 just build urchin_left    # case-insensitive target expression
 just build all -p         # pass pristine build option to west
-python -B -m unittest discover -s tests  # build-matrix edge cases
+just check                # every test, see below
+just type enter           # only the typing cases with "enter" in their name
 ```
 
 [`build.yaml`](build.yaml) defines `nice_nano//zmk` targets for `urchin_left`, `urchin_right`, and `settings_reset`. Successful builds put their UF2 artifacts in `firmware/`: `urchin_left.uf2`, `urchin_right.uf2`, and `settings_reset.uf2`. `firmware/` and `.build/` are ignored local output; `just clean` removes both. Back up any firmware you want to keep before cleaning or rebuilding.
+
+## Tests
+
+`just check` runs what GitHub runs, in about 20 seconds after `just init`:
+
+- **Typing** ([`tests/keymap`](tests/keymap)): `config/base.keymap` is built for ZMK's simulator, which presses the keys of every case. The result is compared as text, as a computer with EurKEY and Ukrainian would see it. A case is a line in `english.py`, `cyrillic.py` or `games.py`; the keys go by what Base types on them.
+- **Facts written twice** ([`tests/test_consistency.py`](tests/test_consistency.py)): layer numbers against the layers, the HUD's timings against the keymap's, English and Cyrillic combos, pinned revisions.
+- **Scripts**: the build matrix.
+
+The simulator has no radio, no second half and no real fingers: timing, Bluetooth and the guarded keys on Sys still need trying on the keyboard. A change that should not alter the firmware can be proven so: build before and after, and `cmp` the UF2 files.
 
 ## Back up and flash
 

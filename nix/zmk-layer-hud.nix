@@ -11,6 +11,7 @@
 , webkitgtk_4_1
 , gtk-layer-shell
 , mesa
+, nodejs
 , bash
 , coreutils
 , git
@@ -44,7 +45,7 @@ stdenvNoCC.mkDerivation rec {
 
   nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
   buildInputs = [ gtk3 webkitgtk_4_1 gtk-layer-shell ];
-  nativeCheckInputs = [ pythonEnv dbus git procps ];
+  nativeCheckInputs = [ pythonEnv dbus git nodejs procps ];
 
   patches = [
     # Upstream scans for the keyboard, which a connected one does not answer, and
@@ -81,6 +82,10 @@ stdenvNoCC.mkDerivation rec {
   checkPhase = ''
     runHook preCheck
     HOME=$TMPDIR python3 -m unittest discover -s host -p '*_test.py'
+    # Not words_test.js, which does not end, without the patches either.
+    for page in guide hud keystrokes play stats strip; do
+      node hud/tests/''${page}_test.js
+    done
     runHook postCheck
   '';
 

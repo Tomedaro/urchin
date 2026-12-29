@@ -17,34 +17,35 @@
   #define SYS_CLEAR XXX
 #endif
 
-#define DEF 0
-#define QWERTY 1
-#define FRENCH 2
-#define FR_GRAVE 3
-#define FR_ACUTE 4
-#define FR_CIRC 5
-#define FR_DIAER 6
-#define FR_GLYPH 7
-#define CYR 8
-#define CYR2 9
-#define FPS 10
-#define RPG 11
-#define FACT 12
-#define RPG_RUN 13
-#define FPS_MORE 14
-#define RPG_MORE 15
-#define FACT_MORE 16
-#define TYPE 17
-#define MOUSE 18
-#define NUM_WORD 19
-#define FN 20
-#define FN_R 21
-#define CYR_FN 22
-#define CYR_FN_R 23
-#define NUM 24
-#define CYR_NUM 25
-#define WORKSPACE 26
-#define SYS 27
+// Each layer by its place among the layers below, and the name it has there.
+#define DEF 0          // Base
+#define QWERTY 1       // Qwerty
+#define FRENCH 2       // French
+#define FR_GRAVE 3     // FrGrave
+#define FR_ACUTE 4     // FrAcute
+#define FR_CIRC 5      // FrCirc
+#define FR_DIAER 6     // FrDiaer
+#define FR_GLYPH 7     // FrGlyph
+#define CYR 8          // Cyrillic
+#define CYR2 9         // Second
+#define FPS 10         // Fps
+#define RPG 11         // Rpg
+#define FACT 12        // Factorio
+#define RPG_RUN 13     // Run
+#define FPS_MORE 14    // Weapons
+#define RPG_MORE 15    // More
+#define FACT_MORE 16   // Build
+#define TYPE 17        // Type
+#define MOUSE 18       // Mouse
+#define NUM_WORD 19    // NumWord
+#define FN 20          // Fn
+#define FN_R 21        // FnRight
+#define CYR_FN 22      // FnCyr
+#define CYR_FN_R 23    // FnRightCyr
+#define NUM 24         // Num
+#define CYR_NUM 25     // NumCyr
+#define WORKSPACE 26   // Workspace
+#define SYS 27         // Sys
 
 #include "guard.dtsi"
 

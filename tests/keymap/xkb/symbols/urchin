@@ -1,0 +1,5 @@
+partial function_keys
+xkb_symbols "layout" {
+    key <FK13> { [ NoSymbol ], actions[Group1] = [ LockGroup(group=4) ] };
+    key <FK15> { [ NoSymbol ], actions[Group1] = [ LockGroup(group=1) ] };
+};
