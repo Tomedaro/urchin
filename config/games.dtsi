@@ -34,8 +34,8 @@ ZMK_MACRO(type_send,   bindings = <&kp RET &tog TYPE>; wait-ms = <0>; tap-ms = <
 ZMK_MACRO(type_cancel, bindings = <&kp ESC &tog TYPE>; wait-ms = <0>; tap-ms = <5>;)
 ZMK_HOLD_TAP(type_thumb, bindings = <&mo>, <&type_send>; flavor = "balanced";
              tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
-ZMK_COMBO(type_esc,   &type_cancel, LT3 LT2, TYPE, COMBO_TERM_FAST, COMBO_IDLE_FAST)
-ZMK_COMBO(type_enter, &type_send,   LT2 LT1, TYPE, COMBO_TERM_FAST, COMBO_IDLE_FAST)
+ZMK_COMBO(type_esc,   &type_cancel, LT3 LT2, TYPE, COMBO_TERM_SLOW, COMBO_IDLE_FAST)
+ZMK_COMBO(type_enter, &type_send,   LT2 LT1, TYPE, COMBO_TERM_SLOW, COMBO_IDLE_SLOW)
 
 /* Switching: three fingers of the right hand, a row for each profile. The same keys return to the
  * typing layer in use, another row's go straight to that profile. */
@@ -57,14 +57,14 @@ ZMK_MACRO(cy_fact,  bindings = <IN_ENGLISH &to FACT>; wait-ms = <0>; tap-ms = <5
 // RPG while it waits for a second W; combos look at the highest layer only.
 #define RPG_ANY RPG RPG_RUN
 
-PROFILE_COMBO(rpg,        &tog RPG,  RT1 RT2 RT3, DEF QWERTY RPG_ANY)
-PROFILE_COMBO(rpg_fps,    &fps_to_rpg,  RT1 RT2 RT3, FPS)
-PROFILE_COMBO(rpg_fact,   &fact_to_rpg, RT1 RT2 RT3, FACT)
-PROFILE_COMBO(rpg_cyr,    &cy_rpg,   RT1 RT2 RT3, CYR)
-PROFILE_COMBO(fps,        &tog FPS,  RM1 RM2 RM3, DEF QWERTY FPS)
-PROFILE_COMBO(fps_rpg,    &rpg_to_fps,  RM1 RM2 RM3, RPG_ANY)
-PROFILE_COMBO(fps_fact,   &fact_to_fps, RM1 RM2 RM3, FACT)
-PROFILE_COMBO(fps_cyr,    &cy_fps,   RM1 RM2 RM3, CYR)
+PROFILE_COMBO(fps,        &tog FPS,  RT1 RT2 RT3, DEF QWERTY FPS)
+PROFILE_COMBO(fps_rpg,    &rpg_to_fps,  RT1 RT2 RT3, RPG_ANY)
+PROFILE_COMBO(fps_fact,   &fact_to_fps, RT1 RT2 RT3, FACT)
+PROFILE_COMBO(fps_cyr,    &cy_fps,   RT1 RT2 RT3, CYR)
+PROFILE_COMBO(rpg,        &tog RPG,  RM1 RM2 RM3, DEF QWERTY RPG_ANY)
+PROFILE_COMBO(rpg_fps,    &fps_to_rpg,  RM1 RM2 RM3, FPS)
+PROFILE_COMBO(rpg_fact,   &fact_to_rpg, RM1 RM2 RM3, FACT)
+PROFILE_COMBO(rpg_cyr,    &cy_rpg,   RM1 RM2 RM3, CYR)
 PROFILE_COMBO(fact,       &tog FACT, RB1 RB2 RB3, DEF QWERTY FACT)
 PROFILE_COMBO(fact_fps,   &fps_to_fact, RB1 RB2 RB3, FPS)
 PROFILE_COMBO(fact_rpg,   &rpg_to_fact, RB1 RB2 RB3, RPG_ANY)

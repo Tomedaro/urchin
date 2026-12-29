@@ -28,9 +28,9 @@ guide:
   no_shift: [Fps, Weapons, Rpg, More, Factorio, Build]
   leader:
     combos: [Leader]
-    # When the firmware takes S+T for the leader: COMBO_TERM_FAST, COMBO_IDLE_FAST, and the
+    # When the firmware takes S+T for the leader: COMBO_TERM_SLOW, COMBO_IDLE_FAST, and the
     # tapping term of the home-row mods.
-    term_ms: 18
+    term_ms: 30
     idle_ms: 150
     hold_ms: 280
     groups: { E: Greek }

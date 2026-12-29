@@ -58,7 +58,7 @@ See the keymap source for all bindings and combo layer scopes.
 
 ## Games
 
-Three profiles for the left hand, with the right one on the mouse, in [`config/games.dtsi`](config/games.dtsi). Three fingers of the right hand switch: `L`+`U`+`Y` Rpg, `N`+`E`+`I` Fps, `H`+`,`+`.` Factorio. The same keys return to the typing layer in use; another row's go straight to that profile.
+Three profiles for the left hand, with the right one on the mouse, in [`config/games.dtsi`](config/games.dtsi). Three fingers of the right hand switch: `L`+`U`+`Y` Fps, `N`+`E`+`I` Rpg, `H`+`,`+`.` Factorio. The same keys return to the typing layer in use; another row's go straight to that profile.
 
 `W A S D` sit one column to the right of a typist's, so that the pinky has Shift. The eight keys around them work alike in every profile:
 
